@@ -1,4 +1,3 @@
-import NavigationIcon from '@/components/NavigationIcon';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import RulesPage from '@/pages/rules/RulesPage';
 import StudentPage from '@/pages/student/StudentPage';
@@ -25,13 +24,12 @@ const groups: { label: string; items: { page: Page; path: string; label: string 
     items: [
       { page: 'students', path: '/students', label: '학생 검증' },
       { page: 'saved-verifications', path: '/verification-results', label: '검증 결과' },
-      { page: 'assistant', path: '/assistant', label: 'AI 도우미' },
     ],
   },
   {
     label: '대학 및 기준',
     items: [
-      { page: 'rules', path: '/rules', label: '대학별 반영 기준' },
+      { page: 'rules', path: '/rules', label: '반영 기준' },
       { page: 'university', path: '/universities', label: '대학교 관리' },
     ],
   },
@@ -39,10 +37,11 @@ const groups: { label: string; items: { page: Page; path: string; label: string 
     label: '운영 관리',
     items: [
       { page: 'operations', path: '/operations', label: '데이터 현황' },
-      { page: 'active-jobs', path: '/active-jobs', label: '진행 중인 작업' },
-      { page: 'rule-history', path: '/rule-history', label: '성적 로직 변경 이력' },
+      { page: 'active-jobs', path: '/active-jobs', label: '진행 작업' },
+      { page: 'rule-history', path: '/rule-history', label: '변경 이력' },
     ],
   },
+  { label: '도움말', items: [{ page: 'assistant', path: '/assistant', label: 'AI 도우미' }] },
 ];
 const navigation = groups.flatMap((group) => group.items);
 
@@ -84,57 +83,51 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <aside className="app-nav">
-        <div className="app-brand">
-          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <rect width="36" height="36" rx="9" fill="currentColor" />
-            <path
-              d="M9 10h14M9 16h9M9 22h5M17 22l4 4 8-11"
-              stroke="white"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <strong>입학 성적 검증</strong>
-        </div>
-        <nav aria-label="주요 메뉴">
-          <select
-            className="mobile-navigation"
-            aria-label="화면 이동"
-            value={page}
-            onChange={(event) => navigate(event.target.value as Page)}
-          >
-            {groups.map((group) => (
-              <optgroup key={group.label} label={group.label}>
-                {group.items.map((item) => (
-                  <option key={item.page} value={item.page}>
-                    {item.label}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          {groups.map((group) => (
-            <div className="nav-group" key={group.label}>
-              <span>{group.label}</span>
-              {group.items.map((item) => (
-                <a
-                  key={item.page}
-                  href={item.path}
-                  ref={page === item.page ? currentNavigationRef : undefined}
-                  className={page === item.page ? 'is-current' : ''}
-                  aria-current={page === item.page ? 'page' : undefined}
-                  onClick={(event) => handleNavigation(event, item.page)}
-                >
-                  <NavigationIcon page={item.page} />
-                  {item.label}
-                </a>
+      <header className="app-nav">
+        <div className="masthead">
+          <div className="app-brand">
+            <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+              <path fill="currentColor" d="M1 2h6v26H1zM11 2h18v5H11zM11 12h13v5H11zM11 22h8v6h-8z" />
+            </svg>
+            <strong>입학 성적 검증</strong>
+          </div>
+          <nav aria-label="주요 메뉴">
+            <select
+              className="mobile-navigation"
+              aria-label="화면 이동"
+              value={page}
+              onChange={(event) => navigate(event.target.value as Page)}
+            >
+              {groups.map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.items.map((item) => (
+                    <option key={item.page} value={item.page}>
+                      {item.label}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
-            </div>
-          ))}
-        </nav>
-      </aside>
+            </select>
+            {groups.map((group) => (
+              <div className="nav-group" key={group.label}>
+                <span>{group.label}</span>
+                {group.items.map((item) => (
+                  <a
+                    key={item.page}
+                    href={item.path}
+                    ref={page === item.page ? currentNavigationRef : undefined}
+                    className={page === item.page ? 'is-current' : ''}
+                    aria-current={page === item.page ? 'page' : undefined}
+                    onClick={(event) => handleNavigation(event, item.page)}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            ))}
+          </nav>
+        </div>
+      </header>
       <div className="app-content">
         {page === 'rules' && <RulesPage />}
         {page === 'students' && <StudentPage />}

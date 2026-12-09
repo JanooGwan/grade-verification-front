@@ -187,171 +187,171 @@ export default function TranscriptImportPanel({
 
   return (
     <section className="transcript-import-panel transcript-import-panel--primary">
-      <header className="transcript-import-heading">
-        <h2>성적 파일 저장</h2>
-      </header>
+      <div className="import-desk">
+        <h2>새 파일 가져오기</h2>
 
-      <form className="transcript-import-form" onSubmit={submitImport}>
-        <div className="transcript-import-main">
-          <label htmlFor="transcript-admission-year">
-            검증 기준연도
-            <input
-              id="transcript-admission-year"
-              type="number"
-              min="2000"
-              max="2100"
-              value={admissionYear}
-              onChange={(event) => {
-                onAdmissionYearChange(Number(event.target.value));
-                verification.reset();
-                exporter.reset();
-                importer.reset();
-                sourceImporter.reset();
-              }}
-            />
-          </label>
-          <label htmlFor="transcript-university">
-            대학교
-            <select
-              id="transcript-university"
-              value={universityId || ''}
-              disabled={importer.isPending}
-              onChange={(event) => {
-                const nextUniversityId = Number(event.target.value);
-                setRememberedUniversityId(nextUniversityId);
-                rememberUniversityId(nextUniversityId);
-                if (universities.data?.find((item) => item.id === nextUniversityId)?.code !== 'KBOK') {
-                  setVocationalTrainingFile(null);
-                }
-                verification.reset();
-                exporter.reset();
-                importer.reset();
-                sourceImporter.reset();
-              }}
-            >
-              <option value="">선택</option>
-              {universities.data
-                ?.filter((item) => item.active)
-                .map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <ExcelFilePicker
-            id="transcript-file"
-            label="성적 파일"
-            file={file}
-            accept={isMjcSource ? '.csv,.zip,.xlsx' : '.xlsx,.xls'}
-            hint={isMjcSource ? '변환 프로그램으로 만든 통합 CSV(최대 1GB), 원자료 ZIP 또는 기존 통합 Excel(각 최대 200MB)을 선택하세요.' : undefined}
-            onChange={(selectedFile) => {
-              setFile(selectedFile);
-              verification.reset();
-              exporter.reset();
-              importer.reset();
-              sourceImporter.reset();
-            }}
-          />
-          <button disabled={!file || !universityId || hasActiveImport || importer.isPending || sourceImporter.isPending}>
-            {sourceImporter.isPending
-              ? '업로드 중…'
-              : importer.isPending
-                ? '저장 중…'
-                : isSourceImport
-                  ? '대용량 파일 저장'
-                  : '저장 후 검증'}
-          </button>
-        </div>
-
-        <details className="transcript-import-options">
-          <summary>추가 설정</summary>
-          <div>
-            <label htmlFor="transcript-import-mode">
-              저장 정책
+        <form className="transcript-import-form" onSubmit={submitImport}>
+          <div className="transcript-import-main">
+            <label htmlFor="transcript-admission-year">
+              검증 기준연도
+              <input
+                id="transcript-admission-year"
+                type="number"
+                min="2000"
+                max="2100"
+                value={admissionYear}
+                onChange={(event) => {
+                  onAdmissionYearChange(Number(event.target.value));
+                  verification.reset();
+                  exporter.reset();
+                  importer.reset();
+                  sourceImporter.reset();
+                }}
+              />
+            </label>
+            <label htmlFor="transcript-university">
+              대학교
               <select
-                id="transcript-import-mode"
-                value={mode}
-                onChange={(event) => setMode(event.target.value as TranscriptImportMode)}
+                id="transcript-university"
+                value={universityId || ''}
+                disabled={importer.isPending}
+                onChange={(event) => {
+                  const nextUniversityId = Number(event.target.value);
+                  setRememberedUniversityId(nextUniversityId);
+                  rememberUniversityId(nextUniversityId);
+                  if (universities.data?.find((item) => item.id === nextUniversityId)?.code !== 'KBOK') {
+                    setVocationalTrainingFile(null);
+                  }
+                  verification.reset();
+                  exporter.reset();
+                  importer.reset();
+                  sourceImporter.reset();
+                }}
               >
-                <option value="ALL_OR_NOTHING">오류 시 전체 취소</option>
-                <option value="VALID_ROWS_ONLY">정상 행만 저장</option>
+                <option value="">선택</option>
+                {universities.data
+                  ?.filter((item) => item.active)
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
               </select>
             </label>
             <ExcelFilePicker
-              id="transcript-school-info-file"
-              label="추가정보 파일"
-              file={schoolInfoFile}
-              hint="출신고교 유형 판정이 필요한 경우에만 추가합니다."
+              id="transcript-file"
+              label="성적 파일"
+              file={file}
+              accept={isMjcSource ? '.csv,.zip,.xlsx' : '.xlsx,.xls'}
+              hint={isMjcSource ? '변환 프로그램으로 만든 통합 CSV(최대 1GB), 원자료 ZIP 또는 기존 통합 Excel(각 최대 200MB)을 선택하세요.' : undefined}
               onChange={(selectedFile) => {
-                setSchoolInfoFile(selectedFile);
+                setFile(selectedFile);
                 verification.reset();
                 exporter.reset();
                 importer.reset();
+                sourceImporter.reset();
               }}
             />
-            {selectedUniversity?.code === 'KBOK' && (
+            <button disabled={!file || !universityId || hasActiveImport || importer.isPending || sourceImporter.isPending}>
+              {sourceImporter.isPending
+                ? '업로드 중…'
+                : importer.isPending
+                  ? '저장 중…'
+                  : isSourceImport
+                    ? '대용량 파일 저장'
+                    : '저장 후 검증'}
+            </button>
+          </div>
+
+          <details className="transcript-import-options">
+            <summary>저장 방식과 추가 파일</summary>
+            <div>
+              <label htmlFor="transcript-import-mode">
+                저장 정책
+                <select
+                  id="transcript-import-mode"
+                  value={mode}
+                  onChange={(event) => setMode(event.target.value as TranscriptImportMode)}
+                >
+                  <option value="ALL_OR_NOTHING">오류 시 전체 취소</option>
+                  <option value="VALID_ROWS_ONLY">정상 행만 저장</option>
+                </select>
+              </label>
               <ExcelFilePicker
-                id="transcript-vocational-training-file"
-                label="직업과정 위탁생 파일"
-                file={vocationalTrainingFile}
-                hint="경복대 일반계 고교 직업과정 위탁생의 학기별 이수정보가 있을 때 추가합니다."
+                id="transcript-school-info-file"
+                label="추가정보 파일"
+                file={schoolInfoFile}
+                hint="출신고교 유형 판정이 필요한 경우에만 추가합니다."
                 onChange={(selectedFile) => {
-                  setVocationalTrainingFile(selectedFile);
+                  setSchoolInfoFile(selectedFile);
                   verification.reset();
                   exporter.reset();
                   importer.reset();
                 }}
               />
-            )}
+              {selectedUniversity?.code === 'KBOK' && (
+                <ExcelFilePicker
+                  id="transcript-vocational-training-file"
+                  label="직업과정 위탁생 파일"
+                  file={vocationalTrainingFile}
+                  hint="경복대 일반계 고교 직업과정 위탁생의 학기별 이수정보가 있을 때 추가합니다."
+                  onChange={(selectedFile) => {
+                    setVocationalTrainingFile(selectedFile);
+                    verification.reset();
+                    exporter.reset();
+                    importer.reset();
+                  }}
+                />
+              )}
+            </div>
+          </details>
+        </form>
+
+        {error && (
+          <div className="error-banner" role="alert">
+            {errorMessage(error)}
           </div>
-        </details>
-      </form>
+        )}
 
-      {error && (
-        <div className="error-banner" role="alert">
-          {errorMessage(error)}
+        {isSyuSource && !sourceImporter.data && (
+          <p className="warning">
+            삼육대 대용량 원천 파일은 미리보기 없이 백그라운드에서 처리됩니다. 파일의 입학연도와 달라도 되며,
+            선택한 검증 기준연도의 모집요강을 적용합니다. 파일 내부에 여러 입학연도가 섞여 있으면 저장되지 않습니다.
+          </p>
+        )}
+
+        {isMjcSource && (
+          <p className="warning">
+            통합 CSV에는 원본 학년도와 파일별 전체 건수 명세가 없으므로 선택한 학년도와 원본 전체 포함 여부를 확인해 주세요.
+            ZIP은 암호화 해제 후 일반 ZIP으로 올려주세요. 저장 완료 후 ‘다시 검증’을 누르면 됩니다.
+          </p>
+        )}
+
+        {sourceImporter.data && (
+          <div className="import-success">
+            <strong>가져오기 #{sourceImporter.data.importId} 작업을 시작했습니다.</strong>
+            <p>{sourceImporter.data.message}</p>
+          </div>
+        )}
+
+        <div className="stored-verification-control">
+          <h2>저장본 다시 검증</h2>
+          <p>
+            {latestCompletedImport
+              ? <><b>{latestCompletedImport.originalFileName}</b></>
+              : '위에서 대학과 기준연도를 선택하면 가장 최근에 저장한 파일을 다시 검증할 수 있습니다.'}
+          </p>
+          <button
+            className="primary-action"
+            type="button"
+            disabled={!universityId || hasActiveImport || verificationRunning || verificationStatusUnavailable || importer.isPending || sourceImporter.isPending}
+            onClick={() => verification.mutate()}
+          >
+            {hasActiveImport ? '저장 처리 중…' : verificationRunning ? '검증 중…' : verificationStatusError ? '작업 상태 확인 실패' : verificationStatusUnavailable ? '작업 상태 확인 중…' : '다시 검증'}
+          </button>
         </div>
-      )}
 
-      {isSyuSource && !sourceImporter.data && (
-        <p className="warning">
-          삼육대 대용량 원천 파일은 미리보기 없이 백그라운드에서 처리됩니다. 파일의 입학연도와 달라도 되며,
-          선택한 검증 기준연도의 모집요강을 적용합니다. 파일 내부에 여러 입학연도가 섞여 있으면 저장되지 않습니다.
-        </p>
-      )}
-
-      {isMjcSource && (
-        <p className="warning">
-          통합 CSV에는 원본 학년도와 파일별 전체 건수 명세가 없으므로 선택한 학년도와 원본 전체 포함 여부를 확인해 주세요.
-          ZIP은 암호화 해제 후 일반 ZIP으로 올려주세요. 저장 완료 후 ‘성적 검증’을 누르면 됩니다.
-        </p>
-      )}
-
-      {sourceImporter.data && (
-        <div className="import-success">
-          <strong>가져오기 #{sourceImporter.data.importId} 작업을 시작했습니다.</strong>
-          <p>{sourceImporter.data.message}</p>
-        </div>
-      )}
-
-      <div className="stored-verification-control">
-        <h2>저장한 성적 검증</h2>
-        <p>
-          {latestCompletedImport
-            ? <>최근 저장 파일 <b>{latestCompletedImport.originalFileName}</b></>
-            : '선택한 대학과 기준연도에 맞는 가장 최근 저장본을 검증합니다.'}
-        </p>
-        <button
-          className="primary-action"
-          type="button"
-          disabled={!universityId || hasActiveImport || verificationRunning || verificationStatusUnavailable || importer.isPending || sourceImporter.isPending}
-          onClick={() => verification.mutate()}
-        >
-          {hasActiveImport ? '저장 처리 중…' : verificationRunning ? '검증 중…' : verificationStatusError ? '작업 상태 확인 실패' : verificationStatusUnavailable ? '작업 상태 확인 중…' : '성적 검증'}
-        </button>
       </div>
-
       {verificationStatusError && <div className="error-banner" role="alert">진행 중인 작업을 확인할 수 없습니다. 서버 연결을 확인해 주세요.</div>}
       {verificationRunning && <StoredVerificationProgress job={verificationJob} />}
 

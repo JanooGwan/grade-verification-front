@@ -20,6 +20,7 @@ function getErrorMessage(error: unknown) {
 }
 
 export default function UniversityPage() {
+  const [search, setSearch] = useState('');
   const [editingUniversity, setEditingUniversity] = useState<University | null>(null);
   const [universityPendingDelete, setUniversityPendingDelete] = useState<University | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -30,6 +31,7 @@ export default function UniversityPage() {
     setActionError(null);
     try {
       await createMutation.mutateAsync(request);
+      setSearch('');
     } catch (error) {
       setActionError(getErrorMessage(error));
     }
@@ -59,33 +61,17 @@ export default function UniversityPage() {
   };
 
   const universities = universitiesQuery.data ?? [];
+  const visible = universities.filter((item) =>
+    [item.name, item.code].join(' ').toLowerCase().includes(search.trim().toLowerCase())
+  );
   const activeCount = universities.filter((university) => university.active).length;
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <main>
+    <main className="directory-page">
       <header className="page-header">
-        <div>
-          <h1>대학교 관리</h1>
-          <p className="page-description">성적 검증을 진행할 대학을 등록하고 운영 상태를 관리합니다.</p>
-        </div>
+        <h1>대학교 관리</h1>
       </header>
-
-      <section className="summary-grid" aria-label="대학교 현황">
-        <div className="summary-card">
-          <span>등록 대학</span>
-          <strong>{universities.length}</strong>
-        </div>
-        <div className="summary-card">
-          <span>사용 중</span>
-          <strong>{activeCount}</strong>
-        </div>
-        <div className="summary-card summary-card--accent">
-          <span>API 연결</span>
-          <strong>{universitiesQuery.isPending ? '확인 중' : universitiesQuery.isError ? '확인 필요' : '정상'}</strong>
-        </div>
-      </section>
-
       {(actionError || universitiesQuery.isError) && (
         <div className="error-banner" role="alert">
           {actionError ?? getErrorMessage(universitiesQuery.error)}
@@ -93,25 +79,26 @@ export default function UniversityPage() {
       )}
 
       <section className="workspace-grid">
-        <UniversityForm
-          key={editingUniversity?.id ?? 'new'}
-          editingUniversity={editingUniversity}
-          isSubmitting={isSubmitting}
-          onCancel={() => setEditingUniversity(null)}
-          onCreate={handleCreate}
-          onUpdate={handleUpdate}
-        />
-
         <div className="university-list-panel">
           <div className="list-heading">
             <div>
-              <h2>등록된 대학교</h2>
+              <h2>
+                등록 대학 {universities.length}곳 <small>사용 중 {activeCount}곳</small>
+              </h2>
             </div>
             <button className="text-button" type="button" onClick={() => universitiesQuery.refetch()}>
               새로고침
             </button>
           </div>
 
+          <input
+            type="search"
+            className="directory-search"
+            aria-label="대학교 검색"
+            placeholder="대학명 또는 코드 검색"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
           {universitiesQuery.isPending ? (
             <div className="empty-state">대학교 목록을 불러오는 중입니다.</div>
           ) : universitiesQuery.isError ? (
@@ -122,28 +109,44 @@ export default function UniversityPage() {
           ) : universities.length === 0 ? (
             <div className="empty-state">
               <strong>아직 등록된 대학교가 없습니다.</strong>
-              <span>왼쪽 양식에서 첫 대학교를 등록해보세요.</span>
+              <span>새 대학교 등록 양식에 코드와 이름을 입력하세요.</span>
             </div>
           ) : (
             <div className="university-list">
-              {universities.map((university) => (
+              {visible.length === 0 && <p>검색 결과가 없습니다.</p>}
+              {visible.map((university) => (
                 <UniversityCard
                   key={university.id}
                   university={university}
                   isDeleting={deleteMutation.isPending && deleteMutation.variables === university.id}
                   onDelete={() => setUniversityPendingDelete(university)}
-                  onEdit={setEditingUniversity}
+                  onEdit={(item) => {
+                    setEditingUniversity(item);
+                    requestAnimationFrame(() => document.getElementById('university-name')?.focus());
+                  }}
                 />
               ))}
             </div>
           )}
         </div>
+        <UniversityForm
+          key={editingUniversity?.id ?? 'new'}
+          editingUniversity={editingUniversity}
+          isSubmitting={isSubmitting}
+          onCancel={() => setEditingUniversity(null)}
+          onCreate={handleCreate}
+          onUpdate={handleUpdate}
+        />
       </section>
 
       <ConfirmDialog
         open={universityPendingDelete !== null}
         title="대학교를 삭제할까요?"
-        description={universityPendingDelete ? `${universityPendingDelete.name}에 연결된 학생·지원·검증·업로드·반영 기준 데이터가 모두 영구 삭제됩니다.` : ''}
+        description={
+          universityPendingDelete
+            ? `${universityPendingDelete.name}에 연결된 학생·지원·검증·업로드·반영 기준 데이터가 모두 영구 삭제됩니다.`
+            : ''
+        }
         confirmLabel="대학교 삭제"
         pending={deleteMutation.isPending}
         danger

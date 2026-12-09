@@ -10,7 +10,6 @@ export default function StudentPage() {
       <header className="page-header student-header">
         <div>
           <h1>학생 성적 검증</h1>
-          <p className="page-description">이미 저장한 파일을 검증하려면 기준연도와 대학만 선택하세요.</p>
         </div>
       </header>
 

@@ -289,10 +289,9 @@ export function RuleManagementPage() {
       <header className="evaluation-header">
         <div>
           <h1>대학별 반영 기준</h1>
-          <p className="page-description">대학·모집연도·전형별 성적 반영 기준을 모집요강에서 추출하고 근거를 검수해 게시합니다. 특수 전형 계산에는 시스템 정책이 함께 적용됩니다.</p>
         </div>
         <button className="outline-button" type="button" aria-expanded={showRuleForm} onClick={openManualRuleForm}>
-          {showRuleForm ? '기준 등록 닫기' : '+ 반영 기준 등록'}
+          {showRuleForm ? '기준 등록 닫기' : '직접 등록'}
         </button>
       </header>
 
@@ -318,7 +317,7 @@ export function RuleManagementPage() {
           setSourceExtractionId(extractionId);
           setRulePrefill(values);
           setShowRuleForm(true);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: 'instant' });
         }}
       />
     </main>
@@ -423,7 +422,7 @@ function RuleSummary({ rule }: { rule: EvaluationRule }) {
       <span>{strategyLabels[rule.selectionStrategy]}{rule.selectionCount > 0 ? ` ${rule.selectionCount}개` : ''}</span>
       <span>{rule.scoreAggregation === 'AVERAGE_GRADE_THEN_SCORE' ? '평균등급 후 환산' : '과목별 환산 후 평균'}</span>
       <span>최종 × {rule.scoreMultiplier}</span>
-      {rule.sourceDocument && <small>근거: {rule.sourceDocument} {rule.sourcePages && `p.${rule.sourcePages}`}</small>}
+      {rule.sourceDocument && <small className="rule-source">{rule.sourceDocument} {rule.sourcePages && `p.${rule.sourcePages}`}</small>}
     </div>
   );
 }
@@ -442,9 +441,11 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
   onApplyExtraction: (extractionId: number, values: Partial<CreateEvaluationRuleRequest>) => void;
 }) {
   const queryClient = useQueryClient();
+  const [view, setView] = useState<'list' | 'pdf' | 'json'>('list');
+  const [search, setSearch] = useState('');
   const [status, setStatus] = useState<EvaluationRuleStatus | ''>('');
   const [actor, setActor] = useState('');
-  const [note, setNote] = useState('');
+  const [notes, setNotes] = useState<Record<number, string>>({});
   const [bulkJson, setBulkJson] = useState('');
   const [panelError, setPanelError] = useState('');
   const [actionValidation, setActionValidation] = useState<{ ruleId: number; message: string } | null>(null);
@@ -463,7 +464,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
   const refreshRules = () => queryClient.invalidateQueries({ queryKey: evaluationQueryKeys.all });
   const actionMutation = useMutation({
     mutationFn: ({ ruleId, action }: { ruleId: number; action: RuleAction }) => {
-      const request = { actor, note };
+      const request = { actor, note: notes[ruleId] ?? '' };
       if (action === 'review') return reviewEvaluationRule(ruleId, request);
       if (action === 'publish') return publishEvaluationRule(ruleId, request);
       return retireEvaluationRule(ruleId, request);
@@ -478,6 +479,9 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
     mutationFn: createDraftEvaluationRules,
     onSuccess: async () => {
       setBulkJson('');
+      setView('list');
+      setSearch('');
+      setStatus('');
       await refreshRules();
     },
   });
@@ -578,196 +582,216 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
     }
   };
 
-  const requestError = extractionMutation.error ?? actionMutation.error ?? bulkMutation.error ?? adminRulesQuery.error;
+  const terms = search.trim().toLocaleLowerCase().split(/\s+/);
+  const visibleRules = (adminRulesQuery.data ?? []).filter((rule) => {
+    const text = [rule.universityName, rule.admissionYear + '학년도', rule.name, rule.admissionType, rule.recruitmentUnit]
+      .join(' ').toLocaleLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+  const requestError = view === 'pdf' ? extractionMutation.error ?? extractionsQuery.error ?? comparisonMutation.error
+    : view === 'json' ? bulkMutation.error : actionMutation.error ?? adminRulesQuery.error;
 
   return (
     <section className="evaluation-card lifecycle-panel">
-      <div className="lifecycle-heading">
-        <div><h2>반영 기준 검수 및 게시</h2></div>
-        <label>상태 필터
-          <select value={status} onChange={(event) => setStatus(event.target.value as EvaluationRuleStatus | '')}>
-            <option value="">전체</option>
-            {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
+      <div className="rule-views" role="group" aria-label="반영 기준 작업">
+        {([['list', '등록 기준'], ['pdf', '모집요강 PDF'], ['json', 'JSON 일괄 등록']] as const).map(([key, label]) => (
+          <button type="button" key={key} aria-pressed={view === key} onClick={() => { setView(key); setPanelError(''); }}>
+            {label}
+          </button>
+        ))}
       </div>
-
-      <div className="rule-concept">
-        <div>
-          <strong>‘성적 반영 기준’이란?</strong>
-          <p>대학·모집연도·전형별로 어떤 성적을 선택하고 환산해 최종 점수에 반영할지 정한 기준입니다.</p>
-        </div>
-        <ol>
-          <li><b>1</b><span>반영할 학년·학기·교과·과목 선택</span></li>
-          <li><b>2</b><span>석차등급·성취도를 점수로 환산</span></li>
-          <li><b>3</b><span>학년·교과별 가중치 적용</span></li>
-          <li><b>4</b><span>소수점 처리 후 최종 점수 산출</span></li>
-        </ol>
-      </div>
-
-      <form className="pdf-extraction" onSubmit={extractPdf}>
-        <div className="pdf-extraction-copy">
-          <strong>모집요강에서 반영 기준 초안 추출</strong>
-          <p>PDF 전체를 읽되, 성적 반영 페이지의 근거가 확인된 값만 후보로 채웁니다. 결과는 자동 게시되지 않습니다.</p>
-        </div>
-        <label>대학교
-          <select required value={pdfUniversityId} onChange={(event) => setPdfUniversityId(Number(event.target.value))}>
-            <option value={0}>선택</option>
-            {universities.map((university) => <option key={university.id} value={university.id}>{university.name}</option>)}
-          </select>
-        </label>
-        <label>모집연도
-          <input type="number" min="2000" max="2100" value={pdfAdmissionYear} onChange={(event) => setPdfAdmissionYear(Number(event.target.value))} />
-        </label>
-        <div className="pdf-file-field">
-          <span id="rule-pdf-file-label">모집요강 PDF</span>
-          <div className="pdf-file-control">
-            <input
-              id="rule-pdf-file"
-              className="pdf-file-input"
-              type="file"
-              accept="application/pdf,.pdf"
-              aria-labelledby="rule-pdf-file-label"
-              onChange={(event) => selectPdfFile(event.target.files?.[0] ?? null)}
-            />
-            <label className="pdf-file-button" htmlFor="rule-pdf-file">PDF 선택</label>
-            <span className="pdf-file-name" title={pdfFile?.name}>
-              {pdfFile?.name ?? '선택된 파일 없음'}
-            </span>
-          </div>
-        </div>
-        <button type="submit" disabled={extractionMutation.isPending}>
-          {extractionMutation.isPending ? '전체 페이지 분석 중…' : '반영 기준 추출'}
-        </button>
-      </form>
-
-      <div className="document-review-workspace">
-        <section className="pdf-preview-panel">
-          <div className="document-panel-heading">
-            <div><h3>모집요강 원문</h3></div>
-            {pdfPreviewUrl && <span>p.{previewPage}</span>}
-          </div>
-          {pdfPreviewUrl ? (
-            <object
-              className="pdf-preview-object"
-              data={`${pdfPreviewUrl}#page=${previewPage}&view=FitH`}
-              type="application/pdf"
-              aria-label={`${pdfFile?.name ?? '모집요강'} PDF 원문`}
-            >
-              <a href={pdfPreviewUrl} target="_blank" rel="noreferrer">PDF를 새 창에서 열기</a>
-            </object>
-          ) : (
-            <StatusPanel tone="empty" title="PDF를 먼저 선택해 주세요" description="선택한 모집요강이 이 영역에 표시됩니다." />
-          )}
-        </section>
-
-        <section className="extraction-review-panel">
-          <div className="document-panel-heading">
-            <div><h3>추출 결과</h3></div>
-          </div>
-          {extractionMutation.isPending ? (
-            <StatusPanel tone="loading" title="모집요강을 분석하고 있습니다" description="페이지 수에 따라 잠시 시간이 걸릴 수 있습니다." />
-          ) : extraction ? (
-            <div className="extraction-result">
-              <div className="extraction-result-heading">
-                <div>
-                  <span className={`confidence-chip ${extraction.overallConfidence < 0.75 ? 'is-low' : ''}`}>
-                    추출 신뢰도 {Math.round(extraction.overallConfidence * 100)}%
-                  </span>
-                  <strong>{extraction.originalFileName}</strong>
-                  <small>{extraction.pageCount}페이지 중 텍스트 확인 {extraction.textPageCount}페이지</small>
-                </div>
-                <button type="button" onClick={applyExtraction}>검토 폼으로 가져오기</button>
-              </div>
-              <div className="candidate-grid">
-                <span><small>선택 방식</small>{extraction.candidate.selectionStrategy ? strategyLabels[extraction.candidate.selectionStrategy] : '미확정'}</span>
-                <span><small>학년 비율</small>{extraction.candidate.applyGradeWeights === false ? '가중치 없음' : extraction.candidate.gradeWeights.length ? extraction.candidate.gradeWeights.join(' / ') : '미확정'}</span>
-                <span><small>환산표</small>{extraction.candidate.gradeScores.length === 9 ? '1~9등급 확인' : '미확정'}</span>
-                <span><small>근거 페이지</small>{extraction.candidate.sourcePages || '미확정'}</span>
-              </div>
-              {extraction.missingFields.length > 0 && <p className="extraction-warning"><strong>직접 확인 필요:</strong> {extraction.missingFields.join(', ')}</p>}
-              {extraction.warnings.map((warning) => <p className="extraction-warning" key={warning}>⚠ {warning}</p>)}
-              <details className="evidence-list" open>
-                <summary>필드별 원문 근거 {extraction.evidence.length}건</summary>
-                {extraction.evidence.map((item, index) => (
-                  <article key={`${item.fieldKey}-${item.pageNumber}-${index}`}>
-                    <strong>{item.fieldKey}</strong>
-                    <button className="evidence-page-button" type="button" onClick={() => setPreviewPage(item.pageNumber)}>p.{item.pageNumber} 원문 보기</button>
-                    <span>신뢰도 {Math.round(item.confidence * 100)}%</span>
-                    <p>{item.excerpt}</p>
-                  </article>
-                ))}
-              </details>
-            </div>
-          ) : (
-            <StatusPanel tone="empty" title="아직 추출된 반영 기준이 없습니다" description="대학과 PDF를 선택한 뒤 반영 기준 추출을 실행해 주세요." />
-          )}
-        </section>
-      </div>
-
-      <details className="extraction-history">
-        <summary>모집요강 문서·추출 이력 {extractionsQuery.data?.length ?? 0}건</summary>
-        <div className="extraction-compare-controls">
-          {[0, 1].map((position) => <select key={position} value={compareIds[position]} onChange={(event) => setCompareIds((current) => position === 0 ? [Number(event.target.value), current[1]] : [current[0], Number(event.target.value)])}><option value={0}>{position === 0 ? '기준 문서' : '비교 문서'}</option>{extractionsQuery.data?.map((item) => <option value={item.extractionId} key={item.extractionId}>#{item.extractionId} {item.universityName} {item.admissionYear} · {item.originalFileName}</option>)}</select>)}
-          <button type="button" disabled={!compareIds[0] || !compareIds[1] || compareIds[0] === compareIds[1]} onClick={() => comparisonMutation.mutate()}>추출값 비교</button>
-        </div>
-        <div className="extraction-history-list">{extractionsQuery.data?.map((item) => <article key={item.extractionId}><span className={`confidence-chip ${item.overallConfidence < .75 ? 'is-low' : ''}`}>{Math.round(item.overallConfidence * 100)}%</span><strong>{item.originalFileName}</strong><small>{item.universityName} · {item.admissionYear} · {item.pageCount}p · 누락 {item.missingFieldCount} · 경고 {item.warningCount}</small><code>{item.fileSha256.slice(0, 12)}</code></article>)}</div>
-        {comparisonMutation.data && <div className="extraction-differences"><strong>변경 필드 {comparisonMutation.data.differences.length}개</strong>{comparisonMutation.data.differences.map((item) => <p key={item.field}><b>{item.field}</b><span>{item.leftValue}</span><i>→</i><span>{item.rightValue}</span></p>)}{comparisonMutation.data.differences.length === 0 && <p>추출된 주요 반영 기준 값이 동일합니다.</p>}</div>}
-      </details>
-
-      <div className="review-inputs">
-        <label>작업자<input ref={actorInputRef} value={actor} aria-invalid={actionValidation !== null} aria-describedby={actionValidation ? `rule-action-error-${actionValidation.ruleId}` : undefined} onChange={(event) => { setActor(event.target.value); if (event.target.value.trim()) setActionValidation(null); }} placeholder="검수자 이름" /></label>
-        <label>검수·게시 메모<input value={note} onChange={(event) => setNote(event.target.value)} placeholder="확인 내용 또는 게시 사유" /></label>
-      </div>
-
       {(panelError || requestError) && <div className="error-banner" role="alert">{panelError || errorMessage(requestError)}</div>}
+      <div hidden={view !== 'pdf'}>
+        <form className="pdf-extraction" onSubmit={extractPdf}>
+          <div className="pdf-extraction-copy">
+            <strong>모집요강에서 초안 만들기</strong>
+            <p>원문에서 근거를 찾은 값만 가져옵니다. 확인한 뒤 등록할 수 있습니다.</p>
+          </div>
+          <label>대학교
+            <select required value={pdfUniversityId} onChange={(event) => setPdfUniversityId(Number(event.target.value))}>
+              <option value={0}>선택</option>
+              {universities.map((university) => <option key={university.id} value={university.id}>{university.name}</option>)}
+            </select>
+          </label>
+          <label>모집연도
+            <input type="number" min="2000" max="2100" value={pdfAdmissionYear} onChange={(event) => setPdfAdmissionYear(Number(event.target.value))} />
+          </label>
+          <div className="pdf-file-field">
+            <span id="rule-pdf-file-label">모집요강 PDF</span>
+            <div className="pdf-file-control">
+              <input
+                id="rule-pdf-file"
+                className="pdf-file-input"
+                type="file"
+                accept="application/pdf,.pdf"
+                aria-labelledby="rule-pdf-file-label"
+                onChange={(event) => selectPdfFile(event.target.files?.[0] ?? null)}
+              />
+              <label className="pdf-file-button" htmlFor="rule-pdf-file">PDF 선택</label>
+              <span className="pdf-file-name" title={pdfFile?.name}>
+                {pdfFile?.name ?? '선택된 파일 없음'}
+              </span>
+            </div>
+          </div>
+          <button type="submit" disabled={extractionMutation.isPending}>
+            {extractionMutation.isPending ? '전체 페이지 분석 중…' : '반영 기준 추출'}
+          </button>
+        </form>
 
-      <div className="rule-admin-list">
-        {adminRulesQuery.isLoading && (
-          <StatusPanel compact tone="loading" title="반영 기준 목록을 불러오는 중입니다" />
-        )}
-        {adminRulesQuery.data?.map((rule) => {
-          const expanded = expandedRuleId === rule.id;
-          return (
-            <article className={`rule-admin-item ${expanded ? 'is-expanded' : ''}`} key={rule.id}>
-              <div className="rule-admin-item-header">
-                <button
-                  type="button"
-                  className="rule-admin-toggle"
-                  aria-expanded={expanded}
-                  aria-controls={`rule-detail-${rule.id}`}
-                  onClick={() => setExpandedRuleId(expanded ? null : rule.id)}
-                >
-                  <span className={`status-badge status-badge--${rule.status.toLowerCase()}`}>{statusLabels[rule.status]}</span>
-                  <strong>{rule.universityName} · {rule.name} v{rule.version}</strong>
-                  <span className="rule-admin-chevron" aria-hidden="true">⌄</span>
-                  <span className="rule-admin-meta">{rule.admissionYear} · {rule.admissionType} · {rule.recruitmentUnit}</span>
-                  <small>근거: {rule.sourceDocument || '미등록'} {rule.sourcePages && `p.${rule.sourcePages}`}</small>
-                </button>
-                <div className="rule-admin-actions">
-                  {rule.status === 'DRAFT' && <button type="button" onClick={() => runAction(rule, 'review')}>검수 완료</button>}
-                  {rule.status === 'VERIFIED' && <button type="button" onClick={() => runAction(rule, 'publish')}>게시</button>}
-                  {rule.status !== 'RETIRED' && <button className="danger-action" type="button" onClick={() => runAction(rule, 'retire')}>폐기</button>}
+        {(pdfFile || extraction) && <div className="document-review-workspace">
+          <section className="pdf-preview-panel">
+            <div className="document-panel-heading">
+              <div><h3>모집요강 원문</h3></div>
+              {pdfPreviewUrl && <span>p.{previewPage}</span>}
+            </div>
+            {pdfPreviewUrl ? (
+              <object
+                className="pdf-preview-object"
+                data={`${pdfPreviewUrl}#page=${previewPage}&view=FitH`}
+                type="application/pdf"
+                aria-label={`${pdfFile?.name ?? '모집요강'} PDF 원문`}
+              >
+                <a href={pdfPreviewUrl} target="_blank" rel="noreferrer">PDF를 새 창에서 열기</a>
+              </object>
+            ) : (
+              <StatusPanel tone="empty" title="PDF를 먼저 선택해 주세요" description="선택한 모집요강이 이 영역에 표시됩니다." />
+            )}
+          </section>
+
+          <section className="extraction-review-panel">
+            <div className="document-panel-heading">
+              <div><h3>추출 결과</h3></div>
+            </div>
+            {extractionMutation.isPending ? (
+              <StatusPanel tone="loading" title="모집요강을 분석하고 있습니다" description="페이지 수에 따라 잠시 시간이 걸릴 수 있습니다." />
+            ) : extraction ? (
+              <div className="extraction-result">
+                <div className="extraction-result-heading">
+                  <div>
+                    <span className={`confidence-chip ${extraction.overallConfidence < 0.75 ? 'is-low' : ''}`}>
+                      추출 신뢰도 {Math.round(extraction.overallConfidence * 100)}%
+                    </span>
+                    <strong>{extraction.originalFileName}</strong>
+                    <small>{extraction.pageCount}페이지 중 텍스트 확인 {extraction.textPageCount}페이지</small>
+                  </div>
+                  <button type="button" onClick={applyExtraction}>검토 폼으로 가져오기</button>
                 </div>
+                <div className="candidate-grid">
+                  <span><small>선택 방식</small>{extraction.candidate.selectionStrategy ? strategyLabels[extraction.candidate.selectionStrategy] : '미확정'}</span>
+                  <span><small>학년 비율</small>{extraction.candidate.applyGradeWeights === false ? '가중치 없음' : extraction.candidate.gradeWeights.length ? extraction.candidate.gradeWeights.join(' / ') : '미확정'}</span>
+                  <span><small>환산표</small>{extraction.candidate.gradeScores.length === 9 ? '1~9등급 확인' : '미확정'}</span>
+                  <span><small>근거 페이지</small>{extraction.candidate.sourcePages || '미확정'}</span>
+                </div>
+                {extraction.missingFields.length > 0 && <p className="extraction-warning"><strong>직접 확인 필요:</strong> {extraction.missingFields.join(', ')}</p>}
+                {extraction.warnings.map((warning) => <p className="extraction-warning" key={warning}>⚠ {warning}</p>)}
+                <details className="evidence-list" open>
+                  <summary>필드별 원문 근거 {extraction.evidence.length}건</summary>
+                  {extraction.evidence.map((item, index) => (
+                    <article key={`${item.fieldKey}-${item.pageNumber}-${index}`}>
+                      <strong>{item.fieldKey}</strong>
+                      <button className="evidence-page-button" type="button" onClick={() => setPreviewPage(item.pageNumber)}>p.{item.pageNumber} 원문 보기</button>
+                      <span>신뢰도 {Math.round(item.confidence * 100)}%</span>
+                      <p>{item.excerpt}</p>
+                    </article>
+                  ))}
+                </details>
               </div>
-              {actionValidation?.ruleId === rule.id && (
-                <div id={`rule-action-error-${rule.id}`} className="rule-card-error error-banner" role="alert">{actionValidation.message}</div>
-              )}
-              {expanded && <RuleDetail rule={rule} id={`rule-detail-${rule.id}`} />}
-            </article>
-          );
-        })}
-        {!adminRulesQuery.isLoading && adminRulesQuery.data?.length === 0 && (
-          <StatusPanel compact tone="empty" title="해당 상태의 반영 기준이 없습니다" description="상태 필터를 변경하거나 새 반영 기준을 등록해 주세요." />
-        )}
-      </div>
+            ) : (
+              <StatusPanel tone="empty" title="아직 추출된 반영 기준이 없습니다" description="대학과 PDF를 선택한 뒤 반영 기준 추출을 실행해 주세요." />
+            )}
+          </section>
+        </div>}
 
-      <details className="bulk-rule-import">
-        <summary>AI 추출 반영 기준 JSON 일괄 등록</summary>
+        <details className="extraction-history">
+          <summary>모집요강 문서·추출 이력 {extractionsQuery.data?.length ?? 0}건</summary>
+          <div className="extraction-compare-controls">
+            {[0, 1].map((position) => <select key={position} value={compareIds[position]} onChange={(event) => setCompareIds((current) => position === 0 ? [Number(event.target.value), current[1]] : [current[0], Number(event.target.value)])}><option value={0}>{position === 0 ? '기준 문서' : '비교 문서'}</option>{extractionsQuery.data?.map((item) => <option value={item.extractionId} key={item.extractionId}>#{item.extractionId} {item.universityName} {item.admissionYear} · {item.originalFileName}</option>)}</select>)}
+            <button type="button" disabled={!compareIds[0] || !compareIds[1] || compareIds[0] === compareIds[1]} onClick={() => comparisonMutation.mutate()}>추출값 비교</button>
+          </div>
+          <div className="extraction-history-list">{extractionsQuery.data?.map((item) => <article key={item.extractionId}><span className={`confidence-chip ${item.overallConfidence < .75 ? 'is-low' : ''}`}>{Math.round(item.overallConfidence * 100)}%</span><strong>{item.originalFileName}</strong><small>{item.universityName} · {item.admissionYear} · {item.pageCount}p · 누락 {item.missingFieldCount} · 경고 {item.warningCount}</small><code>{item.fileSha256.slice(0, 12)}</code></article>)}</div>
+          {comparisonMutation.data && <div className="extraction-differences"><strong>변경 필드 {comparisonMutation.data.differences.length}개</strong>{comparisonMutation.data.differences.map((item) => <p key={item.field}><b>{item.field}</b><span>{item.leftValue}</span><i>→</i><span>{item.rightValue}</span></p>)}{comparisonMutation.data.differences.length === 0 && <p>추출된 주요 반영 기준 값이 동일합니다.</p>}</div>}
+        </details>
+
+      </div>
+      <div hidden={view !== 'list'}>
+        <div className="rule-tools">
+          <label>검색<input type="search" aria-label="반영 기준 검색" placeholder="대학, 모집연도, 전형, 모집단위" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+          <label>상태
+            <select value={status} onChange={(event) => setStatus(event.target.value as EvaluationRuleStatus | '')}>
+              <option value="">전체</option>
+              {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <output>{visibleRules.length.toLocaleString()}건</output>
+        </div>
+        <div className="register-columns" aria-hidden="true">
+          <span>상태</span><span>대학</span><span>반영 기준</span><span>근거 문서</span>
+        </div>
+        <div className="rule-admin-list">
+          {adminRulesQuery.isLoading && (
+            <StatusPanel compact tone="loading" title="반영 기준 목록을 불러오는 중입니다" />
+          )}
+          {visibleRules.map((rule) => {
+            const expanded = expandedRuleId === rule.id;
+            return (
+              <article className={`rule-admin-item ${expanded ? 'is-expanded' : ''}`} key={rule.id}>
+                <div className="rule-admin-item-header">
+                  <button
+                    type="button"
+                    className="rule-admin-toggle"
+                    aria-expanded={expanded}
+                    aria-controls={expanded ? `rule-detail-${rule.id}` : undefined}
+                    onClick={() => setExpandedRuleId(expanded ? null : rule.id)}
+                  >
+                    <span className={`status-badge status-badge--${rule.status.toLowerCase()}`}>{statusLabels[rule.status]}</span>
+                    <strong>{rule.universityName}</strong><span className="rule-name">{rule.name} <small>v{rule.version}</small></span>
+                    <svg className="rule-admin-chevron" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
+                      <path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    </svg>
+                    <span className="rule-admin-meta">{rule.admissionYear} · {rule.admissionType} · {rule.recruitmentUnit}</span>
+                    <small className="rule-source">{rule.sourceDocument || '미등록'} {rule.sourcePages && `p.${rule.sourcePages}`}</small>
+                  </button>
+                </div>
+                {expanded && rule.status !== 'RETIRED' && (
+                  <div className="review-inputs">
+                    <label>작업자
+                      <input ref={actorInputRef} value={actor} aria-invalid={actionValidation?.ruleId === rule.id}
+                        aria-describedby={actionValidation?.ruleId === rule.id ? `rule-action-error-${rule.id}` : undefined}
+                        onChange={(event) => { setActor(event.target.value); if (event.target.value.trim()) setActionValidation(null); }}
+                        placeholder="검수자 이름" />
+                    </label>
+                    <label>검수·게시 메모
+                      <input value={notes[rule.id] ?? ''} onChange={(event) => {
+                        const value = event.target.value;
+                        setNotes((current) => ({ ...current, [rule.id]: value }));
+                      }} placeholder="확인 내용 또는 게시 사유" />
+                    </label>
+                    <div className="rule-admin-actions">
+                      {rule.status === 'DRAFT' && <button type="button" disabled={actionMutation.isPending} onClick={() => runAction(rule, 'review')}>검수 완료</button>}
+                      {rule.status === 'VERIFIED' && <button type="button" disabled={actionMutation.isPending} onClick={() => runAction(rule, 'publish')}>게시</button>}
+                      <button className="danger-action" type="button" disabled={actionMutation.isPending} onClick={() => runAction(rule, 'retire')}>폐기</button>
+                    </div>
+                  </div>
+                )}
+                {expanded && actionValidation?.ruleId === rule.id && (
+                  <div id={`rule-action-error-${rule.id}`} className="rule-card-error error-banner" role="alert">{actionValidation.message}</div>
+                )}
+                {expanded && <RuleDetail rule={rule} id={`rule-detail-${rule.id}`} />}
+              </article>
+            );
+          })}
+          {!adminRulesQuery.isLoading && !adminRulesQuery.isError && visibleRules.length === 0 && (
+            <p className="list-empty">{search || status ? '조건에 맞는 반영 기준이 없습니다.' : '등록된 기준이 없습니다. 직접 등록하거나 모집요강 PDF에서 초안을 가져오세요.'}</p>
+          )}
+        </div>
+
+      </div>
+      <section hidden={view !== 'json'} className="bulk-rule-import">
+        <h2>초안 일괄 등록</h2>
         <p>반영 기준 배열 또는 <code>{'{ "rules": [...] }'}</code> 형식을 붙여 넣으면 모두 초안으로 저장됩니다.</p>
-        <textarea value={bulkJson} onChange={(event) => setBulkJson(event.target.value)} placeholder='[{ "universityId": 1, "name": "2027 반영 기준", ... }]' />
+        <textarea aria-label="반영 기준 JSON" value={bulkJson} onChange={(event) => setBulkJson(event.target.value)} placeholder='[{ "universityId": 1, "name": "2027 반영 기준", ... }]' />
         <button type="button" disabled={bulkMutation.isPending || !bulkJson.trim()} onClick={importJson}>JSON 초안 등록</button>
-      </details>
+      </section>
 
       <ConfirmDialog
         open={rulePendingRetirement !== null}
@@ -805,7 +829,6 @@ function RuleDetail({ rule, id }: { rule: EvaluationRule; id: string }) {
     <div className="rule-detail" id={id}>
       <div className="rule-detail-intro">
         <div>
-          <p className="section-step">이 기준은 이렇게 계산합니다</p>
           <strong>{strategyLabels[rule.selectionStrategy]}{rule.selectionCount > 0 ? ` ${rule.selectionCount}개` : ''}를 선택해 {aggregationLabels[rule.scoreAggregation]}합니다.</strong>
         </div>
         <span>최종 점수 × {rule.scoreMultiplier}</span>
@@ -958,7 +981,7 @@ function RuleForm({ universities, pending, initialValues, onSubmit }: {
   };
   return (
     <form className="evaluation-card rule-form" onSubmit={submit}>
-      <div className="rule-form-title"><div><h2>모집요강 반영 기준 등록</h2></div><div className="preset-list">{presets.map((preset) => <button type="button" key={preset.label} onClick={() => setRule((current) => ({
+      <div className="rule-form-title"><div><h2>모집요강 반영 기준 등록</h2></div><details className="preset-picker"><summary>대학별 기본값 불러오기</summary><p>선택하면 반영 방식과 환산점수 등 입력한 설정을 덮어씁니다.</p><div className="preset-list">{presets.map((preset) => <button type="button" key={preset.label} onClick={() => setRule((current) => ({
         ...baseRule,
         universityId: current.universityId,
         name: current.name,
@@ -967,14 +990,17 @@ function RuleForm({ universities, pending, initialValues, onSubmit }: {
         recruitmentUnit: current.recruitmentUnit,
         version: current.version,
         ...preset.values,
-      }))}>{preset.label}</button>)}</div></div>
+      }))}>{preset.label}</button>)}</div></details></div>
       <div className="rule-fields">
         <label>대학교<select required value={rule.universityId} onChange={(event) => setRule({ ...rule, universityId: Number(event.target.value) })}><option value={0}>선택</option>{universities.map((university) => <option key={university.id} value={university.id}>{university.name}</option>)}</select></label>
         <label>기준명<input required value={rule.name} onChange={(event) => setRule({ ...rule, name: event.target.value })} placeholder="2027 교과우수자 공학계열" /></label>
-        <label>입학년도<input type="number" required value={rule.admissionYear} onChange={(event) => setRule({ ...rule, admissionYear: Number(event.target.value) })} /></label>
+        <label>모집연도<input type="number" required value={rule.admissionYear} onChange={(event) => setRule({ ...rule, admissionYear: Number(event.target.value) })} /></label>
         <label>전형<input required value={rule.admissionType} onChange={(event) => setRule({ ...rule, admissionType: event.target.value })} /></label>
         <label>모집단위<input required value={rule.recruitmentUnit} onChange={(event) => setRule({ ...rule, recruitmentUnit: event.target.value })} /></label>
         <label>버전<input type="number" min="1" required value={rule.version} onChange={(event) => setRule({ ...rule, version: Number(event.target.value) })} /></label>
+      </div>
+      <h3>과목 선택과 점수 계산</h3>
+      <div className="rule-fields">
         <label>선택 방식<select value={rule.selectionStrategy} onChange={(event) => setRule({ ...rule, selectionStrategy: event.target.value as SelectionStrategy })}>{Object.entries(strategyLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label>반영 개수<input type="number" min="0" disabled={rule.selectionStrategy === 'ALL_COURSES' || rule.selectionStrategy === 'BEST_SEMESTER_PER_GRADE'} value={rule.selectionCount} onChange={(event) => setRule({ ...rule, selectionCount: Number(event.target.value) })} /></label>
         <label>진로선택 추가 개수<input type="number" min="0" value={rule.achievementSelectionCount} onChange={(event) => setRule({ ...rule, achievementSelectionCount: Number(event.target.value) })} /></label>
@@ -993,6 +1019,7 @@ function RuleForm({ universities, pending, initialValues, onSubmit }: {
       <div className="achievement-grid"><strong>성취도 환산</strong>{['A', 'B', 'C'].map((level, index) => <div key={level}><span>{level}</span><label>환산등급<input type="number" min="1" max="9" step="0.01" value={rule.achievementGrades[index]} onChange={(event) => updateArray('achievementGrades', index, Number(event.target.value))} /></label><label>환산점수<input type="number" min="0" step="0.0001" value={rule.achievementScores[index]} onChange={(event) => updateArray('achievementScores', index, Number(event.target.value))} /></label></div>)}</div>
       <div className="score-grid"><strong>수·우·미·양·가 환산등급</strong>{['수', '우', '미', '양', '가'].map((level, index) => <label key={level}>{level}<input type="number" min="1" max="9" step="0.01" value={rule.legacyAchievementGrades[index]} onChange={(event) => updateArray('legacyAchievementGrades', index, Number(event.target.value))} /></label>)}</div>
 
+      <h3>근거 문서와 소수점 처리</h3>
       <div className="rule-fields source-fields">
         <label>근거 모집요강<input value={rule.sourceDocument ?? ''} onChange={(event) => setRule({ ...rule, sourceDocument: event.target.value })} placeholder="파일명" /></label>
         <label>근거 페이지<input value={rule.sourcePages ?? ''} onChange={(event) => setRule({ ...rule, sourcePages: event.target.value })} placeholder="예: 34-35" /></label>
