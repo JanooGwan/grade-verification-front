@@ -21,7 +21,7 @@ const suggestions = [
 const welcomeMessage: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
-  content: '입학관리 DB의 내용을 바탕으로 궁금한 점에 답해드릴게요. 조회만 가능하며 데이터는 변경하지 않습니다.',
+  content: '어떤 자료를 찾으시나요? 대학이나 모집연도를 함께 적으면 범위를 좁힐 수 있어요.',
 };
 
 function errorMessage(error: unknown) {
@@ -90,30 +90,22 @@ export default function AssistantPage() {
   return (
     <main className="assistant-page">
       <header className="page-header assistant-header">
-        <div className="brand-mark">AI</div>
         <div>
-          <p className="eyebrow">Read-only data assistant</p>
           <h1>AI 데이터 도우미</h1>
           <p className="page-description">입학관리 데이터에서 필요한 내용을 찾아 근거와 함께 답변합니다.</p>
         </div>
-        <div className="assistant-status"><span aria-hidden="true" />DB 조회 전용</div>
+        <div className="assistant-status"><span aria-hidden="true" />조회 전용</div>
       </header>
 
       <section className="assistant-workspace">
         <aside className="assistant-guide">
-          <p className="section-step">SAFE BY DESIGN</p>
-          <h2>조회만 가능한 도우미</h2>
-          <p>테이블 설명을 먼저 살펴보고 필요한 범위만 조회합니다. 답변은 실제 조회 결과에만 근거합니다.</p>
-          <ul>
-            <li><b>01</b><span>DB 데이터 추가·수정·삭제 불가</span></li>
-            <li><b>02</b><span>최대 100행, 짧은 조회 시간 제한</span></li>
-            <li><b>03</b><span>비밀번호·키·접속정보 질문 차단</span></li>
-          </ul>
+          <h2>조회 범위</h2>
+          <p>한 번에 최대 100행까지 조회하며 시간이 오래 걸리는 조회는 중단됩니다. 데이터를 변경하거나 비밀번호, 키, 접속 정보를 조회할 수 없습니다.</p>
           <div className="assistant-suggestions">
-            <strong>이렇게 물어보세요</strong>
+            <strong>자주 쓰는 질문</strong>
             {suggestions.map((suggestion) => (
               <button key={suggestion} type="button" onClick={() => submit(suggestion)} disabled={mutation.isPending}>
-                {suggestion}<span aria-hidden="true">↗</span>
+                {suggestion}
               </button>
             ))}
           </div>
@@ -121,7 +113,7 @@ export default function AssistantPage() {
 
         <section className="assistant-chat" aria-label="AI 데이터 도우미 대화">
           <div className="assistant-chat-heading">
-            <div><span className="assistant-avatar">AI</span><div><strong>데이터 도우미</strong><small>Claude Haiku · 읽기 전용</small></div></div>
+            <div><span className="assistant-avatar">AI</span><div><strong>데이터 도우미</strong><small>Claude Haiku</small></div></div>
             <button type="button" onClick={resetConversation}>새 대화</button>
           </div>
           <div className="assistant-messages" aria-live="polite">

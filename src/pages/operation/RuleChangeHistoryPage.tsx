@@ -9,8 +9,8 @@ export default function RuleChangeHistoryPage() {
   const schools = [...new Set(entries.map((entry) => entry.university))].sort();
   const visible = school === 'ALL' ? entries : entries.filter((entry) => entry.university === school);
   return <main className="operations-page">
-    <header className="page-header"><div className="brand-mark">기록</div><div>
-      <h1>성적 로직 변경 이력</h1><p className="page-description">코드와 관련 대화에서 확인한 변경 내용과 이유를 보여줍니다.</p>
+    <header className="page-header"><div>
+      <h1>성적 로직 변경 이력</h1><p className="page-description">대학별 성적 계산 방식이 언제, 왜 바뀌었는지 확인합니다.</p>
     </div></header>
     {history.isError && <div className="error-banner" role="alert">변경 이력을 불러오지 못했습니다.</div>}
     <section className="ops-panel"><div className="ops-panel-heading ops-data-heading"><h2>기록된 변경</h2>

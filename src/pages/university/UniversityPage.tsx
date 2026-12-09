@@ -65,11 +65,7 @@ export default function UniversityPage() {
   return (
     <main>
       <header className="page-header">
-        <div className="brand-mark" aria-hidden="true">
-          GV
-        </div>
         <div>
-          <p className="eyebrow">Grade Validation Console</p>
           <h1>대학교 관리</h1>
           <p className="page-description">성적 검증을 진행할 대학을 등록하고 운영 상태를 관리합니다.</p>
         </div>
@@ -109,7 +105,6 @@ export default function UniversityPage() {
         <div className="university-list-panel">
           <div className="list-heading">
             <div>
-              <p className="eyebrow">Registered universities</p>
               <h2>등록된 대학교</h2>
             </div>
             <button className="text-button" type="button" onClick={() => universitiesQuery.refetch()}>

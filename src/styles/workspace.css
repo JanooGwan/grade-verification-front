@@ -1,19 +1,19 @@
 :root {
-  --canvas: #f4f6fa;
-  --subtle: #f7f9fc;
-  --ink: #18243a;
-  --muted: #526179;
-  --navy: #162640;
-  --on-dark: #e4ecff;
-  --accent: #2859cf;
-  --accent-text: #20499f;
-  --tint: #eaf1ff;
-  --line: #dce3ed;
-  --control-line: #b7c4d6;
-  --focus: #1264df;
-  --shadow: 0 2px 5px rgb(21 38 68 / 5%);
-  --panel-radius: 14px;
-  --rail: 236px;
+  --canvas: #fff;
+  --subtle: #f5f6f5;
+  --ink: #202623;
+  --muted: #58615c;
+  --navy: #263631;
+  --on-dark: #f2f6f4;
+  --accent: #116551;
+  --accent-text: #105945;
+  --tint: #e6f2ed;
+  --line: #daddda;
+  --control-line: #b5bdb8;
+  --focus: #087760;
+  --shadow: none;
+  --panel-radius: 5px;
+  --rail: 216px;
   color: var(--ink);
   font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
@@ -33,21 +33,22 @@
   z-index: 20;
   width: var(--rail);
   overflow-y: auto;
-  background: var(--navy);
-  padding: 0 15px 24px;
+  background: #f6f7f5;
+  border-right: 1px solid var(--line);
+  padding: 0 12px 24px;
 }
 .app-brand {
   display: flex;
   align-items: center;
   gap: 11px;
   padding: 25px 10px;
-  border-bottom: 1px solid #ffffff24;
-  color: white;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
   font-size: 1.14rem;
   letter-spacing: -0.04em;
 }
 .app-brand svg {
-  color: #426fe7;
+  color: var(--accent);
 }
 .nav-group {
   display: grid;
@@ -56,7 +57,7 @@
 }
 .nav-group > span {
   padding: 0 13px 7px;
-  color: #a3b5cf;
+  color: var(--muted);
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -66,22 +67,23 @@
   gap: 12px;
   min-height: 45px;
   padding: 0 13px;
-  border-radius: 8px;
-  color: var(--on-dark);
+  border-radius: 4px;
+  color: #39443f;
   font-size: 0.92rem;
   font-weight: 600;
   text-decoration: none;
   transition: background 140ms ease;
 }
 .app-nav a:hover {
-  background: #ffffff12;
+  background: #e9ece9;
 }
 .app-nav a.is-current {
-  background: #315ecb;
-  color: white;
+  background: #e0ece6;
+  color: var(--accent-text);
+  box-shadow: inset 3px 0 var(--accent);
 }
 .app-nav a:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid var(--focus);
   outline-offset: -3px;
 }
 .app-content main {
@@ -91,17 +93,14 @@
 .app-content main > header {
   margin-bottom: 26px;
 }
-main > header :is(.brand-mark, .eyebrow) {
-  display: none;
-}
 main > header h1 {
-  font-size: clamp(1.55rem, 2.1vw, 2rem);
+  font-size: clamp(1.42rem, 2vw, 1.8rem);
   letter-spacing: -0.045em;
   line-height: 1.36;
 }
 main > header .page-description {
   margin-top: 7px;
-  max-width: 76ch;
+  max-width: 82ch;
   font-size: 0.94rem;
   word-break: keep-all;
 }
@@ -122,15 +121,15 @@ main :is(input, select, textarea):focus-visible {
   border-color: var(--accent);
 }
 main :is(button, select, input):not([type='checkbox'], [type='radio']) {
-  border-radius: 7px;
+  border-radius: 4px;
 }
 main button:enabled:hover {
   filter: brightness(0.94);
 }
 main :is(.ops-data-table, .saved-verification-table) th {
-  background: #edf2f9;
-  color: #354763;
-  padding-block: 14px;
+  background: var(--subtle);
+  color: var(--ink);
+  padding-block: 11px;
 }
 main :is(.ops-data-table, .saved-verification-table) td {
   font-size: 0.875rem;
@@ -149,17 +148,6 @@ main .saved-verification-table tr.is-selected td:first-child {
 main .saved-verification-batch-list strong {
   font-size: 0.95rem;
 }
-main .transcript-import-heading {
-  padding: 22px 24px;
-  border-bottom: 1px solid var(--line);
-}
-main .transcript-import-form {
-  padding: 24px;
-}
-main .transcript-import-main {
-  grid-template-columns: 132px minmax(160px, 1fr) minmax(230px, 1.7fr) 128px;
-  gap: 16px;
-}
 main .transcript-import-main :is(label, button, .transcript-file-field) {
   font-size: 0.875rem;
 }
@@ -167,17 +155,10 @@ main .transcript-file-control > .transcript-file-button {
   color: var(--accent-text);
   background: var(--tint);
 }
-main .stored-verification-control {
-  background: var(--tint);
-  border-color: #c6d7f6;
-}
 main .stored-verification-control button,
 main .transcript-import-main button {
   background: var(--accent);
   min-height: 44px;
-}
-main .stored-verification-control strong {
-  font-size: 1rem;
 }
 main .lifecycle-panel {
   background: white;
@@ -200,15 +181,10 @@ main .ops-panel-heading {
 main .ops-data-controls {
   flex-wrap: wrap;
 }
-@media (min-width: 921px) and (max-width: 1330px), (max-width: 920px) {
+@media (max-width: 1330px) {
   main .pdf-extraction,
-  main .transcript-import-main,
   main .saved-verification-filter {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  main .transcript-import-main > :nth-child(3),
-  main .transcript-import-main button {
-    grid-column: auto;
   }
   main .saved-verification-filter__status {
     grid-column: 1 / -1;
@@ -235,7 +211,7 @@ main .ops-data-controls {
     padding: 0 10px;
     gap: 6px;
     scrollbar-width: thin;
-    scrollbar-color: #637a9e var(--navy);
+    scrollbar-color: var(--control-line) transparent;
   }
   .nav-group {
     display: flex;
@@ -259,19 +235,9 @@ main .ops-data-controls {
   .app-content main > header {
     margin-bottom: 18px;
   }
-  main .transcript-import-heading,
-  main .transcript-import-form {
-    padding: 18px 16px;
-  }
   main .pdf-extraction,
-  main .transcript-import-main,
   main .saved-verification-filter {
     grid-template-columns: minmax(0, 1fr);
-  }
-  main .stored-verification-control {
-    margin-inline: 16px;
-    flex-direction: column;
-    align-items: stretch;
   }
   main .saved-verification-search {
     flex-wrap: wrap;
@@ -316,7 +282,7 @@ main .ops-panel-heading + p:not(.ops-data-note) {
   text-align: center;
   background: var(--subtle);
   color: var(--muted);
-  border-radius: 8px;
+  border-radius: 4px;
 }
 main .ops-data-note {
   text-align: left;
@@ -362,18 +328,322 @@ main .pdf-extraction-copy p {
     max-width: 47vw;
     min-height: 44px;
     padding: 0 8px;
-    color: white;
-    background: var(--navy);
-    border: 1px solid #7386a4;
-    border-radius: 7px;
+    color: var(--ink);
+    background: white;
+    border: 1px solid var(--control-line);
+    border-radius: 4px;
     font-size: 0.9rem;
     font-weight: 600;
   }
   .mobile-navigation:focus-visible {
-    outline: 2px solid white;
+    outline: 2px solid var(--focus);
     outline-offset: -3px;
   }
   main .rule-concept ol {
     grid-template-columns: 1fr;
+  }
+}
+/* Align the three tasks like rows on a grade register. */
+.student-import-page {
+  --label-width: 158px;
+  --action-width: 136px;
+}
+main .transcript-import-panel--primary {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  align-items: start;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  overflow: visible;
+}
+.transcript-import-panel--primary > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+main .transcript-import-heading {
+  grid-column: 1;
+  padding: 26px 0;
+}
+main .transcript-import-form {
+  grid-column: 2;
+  padding: 24px 0;
+}
+main .transcript-import-main {
+  grid-template-columns: 118px minmax(145px, 1fr) minmax(210px, 1.6fr) var(--action-width);
+  gap: 12px;
+}
+main .transcript-import-options {
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+}
+main .transcript-import-options summary {
+  color: var(--muted);
+}
+main .transcript-file-control {
+  border-radius: 4px;
+}
+main .transcript-file-control > .transcript-file-button {
+  background: var(--subtle);
+  color: var(--ink);
+}
+main .transcript-import-main button {
+  background: white;
+  color: var(--accent-text);
+  border: 1px solid var(--accent);
+}
+main .stored-verification-control {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr) var(--action-width);
+  gap: 0;
+  margin: 0;
+  padding: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  border-radius: 0;
+}
+main .stored-verification-control p,
+main .import-history-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.89rem;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+main .transcript-import-panel :is(.transcript-import-heading, .stored-verification-control, .import-history) > h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.04rem;
+  line-height: 1.5;
+}
+main .import-history {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  gap: 0;
+  padding: 24px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+main .import-history > :not(h2) {
+  grid-column: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+main .import-history > span {
+  background: white;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+main .import-history > span:first-of-type {
+  padding-top: 0;
+}
+main .import-history > span:last-child {
+  border-bottom: 0;
+}
+main .transcript-import-panel > .warning {
+  color: #754400 !important;
+  background: #fff6dd;
+  padding: 12px;
+}
+main .transcript-import-panel button:disabled:not(.danger-action) {
+  background: #eef0ee;
+  color: #636b66;
+  border: 1px solid #d9deda;
+  opacity: 1;
+}
+main
+  :is(
+    .ops-panel,
+    .saved-verification-filter,
+    .saved-verification-batches,
+    .saved-verification-results,
+    .saved-verification-detail,
+    .evaluation-card,
+    .university-form,
+    .university-list-panel
+  ) {
+  padding: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: white;
+}
+main :is(.ops-panel:first-of-type, .saved-verification-filter, .evaluation-card:first-of-type) {
+  border-top: 2px solid var(--ink);
+}
+main .saved-verification-filter__status {
+  background: transparent;
+  border-radius: 0;
+  padding: 4px 0;
+}
+main .saved-verification-batch-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+main .saved-verification-batch-list button {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+  padding: 13px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: white;
+}
+main .saved-verification-batch-list button.is-selected {
+  box-shadow: inset 3px 0 var(--accent);
+}
+main
+  :is(
+    .ops-data-table,
+    .saved-verification-table,
+    .rule-concept,
+    .pdf-extraction,
+    .pdf-preview-panel,
+    .extraction-review-panel
+  ) {
+  border-radius: 4px;
+}
+main .ops-panel-heading + p:not(.ops-data-note) {
+  background: transparent;
+  text-align: left;
+  padding: 12px 0;
+}
+main .assistant-guide {
+  display: block;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  padding: 16px 16px 0 0;
+}
+main .assistant-guide h2,
+main .assistant-suggestions > strong {
+  color: var(--ink);
+}
+main .assistant-guide > p:not(.section-step) {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+main .assistant-suggestions {
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  gap: 0;
+}
+main .assistant-suggestions button {
+  color: var(--accent-text);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  border-radius: 0;
+  font-size: 0.875rem;
+  background: white;
+}
+main .assistant-suggestions button:hover {
+  text-decoration: underline;
+  background: var(--subtle);
+}
+main button:enabled:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 1140px) {
+  main .transcript-import-main {
+    grid-template-columns: 118px minmax(0, 1fr) var(--action-width);
+  }
+  main .transcript-import-main > :nth-child(2) {
+    grid-column: 2 / -1;
+  }
+  main .transcript-import-main > :nth-child(3) {
+    grid-column: 1 / 3;
+  }
+  main .transcript-import-main button {
+    grid-column: 3;
+    justify-self: end;
+    width: var(--action-width);
+  }
+}
+@media (max-width: 920px) {
+  .app-nav {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  main .assistant-guide {
+    padding: 8px 0;
+  }
+}
+@media (max-width: 680px) {
+  main .transcript-import-panel--primary,
+  main .import-history {
+    display: block;
+  }
+  main .transcript-import-heading {
+    padding: 18px 0 12px;
+  }
+  main .transcript-import-form {
+    padding: 0 0 20px;
+  }
+  main .transcript-import-main,
+  main .stored-verification-control,
+  main .saved-verification-batch-list button {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  main .transcript-import-main > :nth-child(2),
+  main .transcript-import-main > :nth-child(3),
+  main .transcript-import-main button {
+    grid-column: 1;
+    width: 100%;
+  }
+  main .import-history > :not(h2) {
+    margin-top: 12px;
+  }
+}
+main .stored-verification-control p {
+  overflow-wrap: anywhere;
+  padding-right: 16px;
+}
+
+main .saved-verification-table button {
+  min-width: 54px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+main .saved-verification-table :is(th, td):nth-child(n + 4):nth-child(-n + 6) {
+  text-align: right;
+}
+main .import-history > span {
+  font-size: 0.9rem;
+  gap: 5px;
+}
+main .import-history > span small {
+  color: var(--muted);
+  font-size: 0.825rem;
+  line-height: 1.55;
+}
+main .import-history-download {
+  min-height: 40px;
+}
+main .university-form input:not([type='checkbox']) {
+  border-radius: 4px;
+  background: white;
+}
+@media (min-width: 681px) {
+  main .import-history > span {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--action-width);
+    column-gap: 12px;
+  }
+  main .import-history > span > :not(button) {
+    grid-column: 1;
+  }
+  main .import-history-download {
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 0;
+    align-self: center;
   }
 }

@@ -100,11 +100,9 @@ export default function SavedVerificationPage() {
   return (
     <main className="saved-verification-page">
       <header className="page-header">
-        <div className="brand-mark">VR</div>
         <div>
-          <p className="eyebrow">Saved verification results</p>
           <h1>저장된 검증 결과</h1>
-          <p className="page-description">DB에 저장한 계산 결과를 다시 검증하지 않고 언제든 조회합니다.</p>
+          <p className="page-description">대학과 모집연도를 선택하면 저장 회차별로 지원자의 점수와 계산 근거를 확인할 수 있습니다.</p>
         </div>
       </header>
 
@@ -158,7 +156,6 @@ export default function SavedVerificationPage() {
         <section className="saved-verification-batches" aria-labelledby="saved-verification-batches-title">
           <div className="saved-verification-section-heading">
             <div>
-              <p className="section-step">SAVED BATCHES</p>
               <h2 id="saved-verification-batches-title">저장 회차</h2>
             </div>
             {batches.isFetching && <span>불러오는 중…</span>}
@@ -168,6 +165,7 @@ export default function SavedVerificationPage() {
               <button
                 type="button"
                 key={batch.sourceImportId}
+                aria-pressed={batch.sourceImportId === effectiveSourceImportId}
                 className={batch.sourceImportId === effectiveSourceImportId ? 'is-selected' : ''}
                 onClick={() => {
                   setSourceImportId(batch.sourceImportId);
@@ -186,7 +184,7 @@ export default function SavedVerificationPage() {
           {!batches.isLoading && batches.data?.length === 0 && (
             <div className="saved-verification-empty">
               <strong>저장된 검증 결과가 없습니다.</strong>
-              <span>학생 검증 페이지에서 성적검증 후 ‘검증 결과 DB 저장’을 실행해 주세요.</span>
+              <span>학생 검증 화면에서 성적 검증을 실행해 주세요.</span>
             </div>
           )}
         </section>
@@ -196,7 +194,6 @@ export default function SavedVerificationPage() {
         <section className="saved-verification-results" aria-labelledby="saved-verification-results-title">
           <div className="saved-verification-section-heading">
             <div>
-              <p className="section-step">RESULTS</p>
               <h2 id="saved-verification-results-title">지원자별 검증 결과</h2>
               <p>
                 {selectedBatch.originalFileName} · 총{' '}
@@ -281,7 +278,6 @@ export default function SavedVerificationPage() {
         <section className="saved-verification-detail" aria-labelledby="saved-verification-detail-title">
           <div className="saved-verification-section-heading">
             <div>
-              <p className="section-step">STORED DETAIL</p>
               <h2 id="saved-verification-detail-title">저장 결과 상세</h2>
               {detail.data && <p>{detail.data.applicantNumber} · {detail.data.studentName} · 검증 시각 {dateTime(detail.data.savedAt)}</p>}
             </div>

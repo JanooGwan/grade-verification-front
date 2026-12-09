@@ -188,7 +188,7 @@ export default function TranscriptImportPanel({
   return (
     <section className="transcript-import-panel transcript-import-panel--primary">
       <header className="transcript-import-heading">
-        <h2>검증 파일</h2>
+        <h2>성적 파일 저장</h2>
       </header>
 
       <form className="transcript-import-form" onSubmit={submitImport}>
@@ -259,8 +259,8 @@ export default function TranscriptImportPanel({
               : importer.isPending
                 ? '저장 중…'
                 : isSourceImport
-                  ? '대용량 DB 저장'
-                  : 'DB 저장'}
+                  ? '대용량 파일 저장'
+                  : '저장 후 검증'}
           </button>
         </div>
 
@@ -336,10 +336,12 @@ export default function TranscriptImportPanel({
       )}
 
       <div className="stored-verification-control">
-        <span>
-          <strong>DB 성적검증</strong>
-          <small>선택한 대학·검증 기준연도의 최신 완료 저장본과 평가 규칙을 사용합니다.</small>
-        </span>
+        <h2>저장한 성적 검증</h2>
+        <p>
+          {latestCompletedImport
+            ? <>최근 저장 파일 <b>{latestCompletedImport.originalFileName}</b></>
+            : '선택한 대학과 기준연도에 맞는 가장 최근 저장본을 검증합니다.'}
+        </p>
         <button
           className="primary-action"
           type="button"
@@ -357,8 +359,8 @@ export default function TranscriptImportPanel({
         <div className="import-preview">
           <div className="import-preview-heading">
             <div>
-              <h2>DB 성적검증 완료</h2>
-              <small>장시간 계산은 백그라운드에서 수행했으며 결과를 DB에 저장했습니다.</small>
+              <h2>성적 검증 완료</h2>
+              <small>검증 결과 화면에서 지원자별 점수와 계산 근거를 확인할 수 있습니다.</small>
             </div>
             <div className="import-preview-actions">
               <button
@@ -471,17 +473,17 @@ export default function TranscriptImportPanel({
       )}
 
       <div className="import-history">
-        <strong>
-          최근 가져오기
+        <h2>
+          최근 저장 이력
           {universityId > 0 && (
             <small>{history.isLoading ? '불러오는 중…' : `${history.data?.length ?? 0}건`}</small>
           )}
-        </strong>
+        </h2>
         {universityId === 0 && (
-          <p className="import-history-empty">대학교를 선택하면 해당 대학의 최근 가져오기 이력을 확인할 수 있습니다.</p>
+          <p className="import-history-empty">대학을 선택하면 최근 파일과 처리 상태가 표시됩니다.</p>
         )}
         {universityId > 0 && !history.isLoading && history.data?.length === 0 && (
-          <p className="import-history-empty">선택한 대학의 가져오기 이력이 없습니다.</p>
+          <p className="import-history-empty">아직 저장한 파일이 없습니다.</p>
         )}
         {history.data?.slice(0, 8).map((item) => (
           <span key={item.importId}>
@@ -489,7 +491,10 @@ export default function TranscriptImportPanel({
               #{item.importId} {item.originalFileName}
             </b>
             <small>
-              {item.status === 'QUEUED' ? '대기 중' : item.status === 'PROCESSING' ? '처리 중' : item.status}
+              {item.status === 'QUEUED' ? '대기 중' : item.status === 'PROCESSING' ? '처리 중'
+                : item.status === 'COMPLETED' ? '완료'
+                : item.status === 'COMPLETED_WITH_ERRORS' ? '일부 오류'
+                : item.status === 'FAILED' ? '실패' : item.status}
               {item.sourceFormat === 'SYU_SOURCE_WORKBOOK_V1' && item.sourceAdmissionYear
                 ? ` · ${item.sourceAdmissionYear} 데이터 → ${item.admissionYear} 규칙`
                 : ` · ${item.admissionYear}학년도`}

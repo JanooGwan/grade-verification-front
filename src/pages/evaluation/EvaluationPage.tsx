@@ -288,7 +288,6 @@ export function RuleManagementPage() {
     <main className="evaluation-page rules-page">
       <header className="evaluation-header">
         <div>
-          <p className="eyebrow">Rule workspace</p>
           <h1>대학별 반영 기준</h1>
           <p className="page-description">대학·모집연도·전형별 성적 반영 기준을 모집요강에서 추출하고 근거를 검수해 게시합니다. 특수 전형 계산에는 시스템 정책이 함께 적용됩니다.</p>
         </div>
@@ -363,7 +362,6 @@ export default function EvaluationPage({ initialTranscript }: { initialTranscrip
     <main className="evaluation-page">
       <header className="evaluation-header">
         <div>
-          <p className="eyebrow">Transcript workspace</p>
           <h1>성적 검증</h1>
           <p className="page-description">대학별 모집요강의 과목 선택, 환산표, 반올림 기준까지 적용해 계산 근거를 검증합니다.</p>
         </div>
@@ -382,7 +380,7 @@ export default function EvaluationPage({ initialTranscript }: { initialTranscrip
 
       <form onSubmit={handleVerify}>
         <section className="evaluation-card rule-picker">
-          <div><p className="section-step">STEP 1</p><h2>적용할 성적 반영 기준</h2></div>
+          <div><p className="section-step">1단계</p><h2>적용할 성적 반영 기준</h2></div>
           <select aria-label="성적 반영 기준" value={ruleId} onChange={(event) => setRuleId(Number(event.target.value))} disabled={rulesQuery.isLoading} required>
             <option value={0}>{rulesQuery.isLoading ? '반영 기준을 불러오는 중…' : '반영 기준을 선택하세요'}</option>
             {rulesQuery.data?.map((rule) => (
@@ -397,7 +395,7 @@ export default function EvaluationPage({ initialTranscript }: { initialTranscrip
 
         <section className="evaluation-card">
           <div className="table-heading">
-            <div><p className="section-step">STEP 2</p><h2>학생부 교과 성적 입력</h2></div>
+            <div><p className="section-step">2단계</p><h2>학생부 교과 성적 입력</h2></div>
             <button className="outline-button" type="button" onClick={() => setCourses((current) => [...current, emptyCourse()])}>+ 과목 추가</button>
           </div>
           <div className="grade-table" role="table">
@@ -585,7 +583,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
   return (
     <section className="evaluation-card lifecycle-panel">
       <div className="lifecycle-heading">
-        <div><p className="section-step">RULE WORKFLOW</p><h2>반영 기준 검수 및 게시</h2></div>
+        <div><h2>반영 기준 검수 및 게시</h2></div>
         <label>상태 필터
           <select value={status} onChange={(event) => setStatus(event.target.value as EvaluationRuleStatus | '')}>
             <option value="">전체</option>
@@ -646,7 +644,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
       <div className="document-review-workspace">
         <section className="pdf-preview-panel">
           <div className="document-panel-heading">
-            <div><p className="section-step">SOURCE DOCUMENT</p><h3>모집요강 원문</h3></div>
+            <div><h3>모집요강 원문</h3></div>
             {pdfPreviewUrl && <span>p.{previewPage}</span>}
           </div>
           {pdfPreviewUrl ? (
@@ -665,7 +663,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
 
         <section className="extraction-review-panel">
           <div className="document-panel-heading">
-            <div><p className="section-step">EXTRACTED RULE</p><h3>추출 결과</h3></div>
+            <div><h3>추출 결과</h3></div>
           </div>
           {extractionMutation.isPending ? (
             <StatusPanel tone="loading" title="모집요강을 분석하고 있습니다" description="페이지 수에 따라 잠시 시간이 걸릴 수 있습니다." />
@@ -960,7 +958,7 @@ function RuleForm({ universities, pending, initialValues, onSubmit }: {
   };
   return (
     <form className="evaluation-card rule-form" onSubmit={submit}>
-      <div className="rule-form-title"><div><p className="section-step">RULE SETUP</p><h2>모집요강 반영 기준 등록</h2></div><div className="preset-list">{presets.map((preset) => <button type="button" key={preset.label} onClick={() => setRule((current) => ({
+      <div className="rule-form-title"><div><h2>모집요강 반영 기준 등록</h2></div><div className="preset-list">{presets.map((preset) => <button type="button" key={preset.label} onClick={() => setRule((current) => ({
         ...baseRule,
         universityId: current.universityId,
         name: current.name,
@@ -1015,7 +1013,7 @@ function ResultPanel({ result }: { result: GradeVerification }) {
   return (
     <section className="result-panel">
       <div className="score-orb"><span>최종 환산점수</span><strong>{result.finalScore}</strong><small>평균등급 {result.averageGrade}</small></div>
-      <div className="result-detail"><p className="section-step">CALCULATION RESULT</p><h2>{result.universityName} · {result.recruitmentUnit}</h2><p>{result.admissionType} / {result.ruleName} v{result.ruleVersion}</p><div className="result-counts"><span>반영 <strong>{result.includedCourseCount}</strong>과목</span><span>제외 <strong>{result.excludedCourseCount}</strong>과목</span></div>{result.sourceDocument && <p className="result-source">근거: {result.sourceDocument} {result.sourcePages && `p.${result.sourcePages}`}</p>}{result.warnings.map((warning) => <p className="warning" key={warning}>⚠ {warning}</p>)}</div>
+      <div className="result-detail"><h2>{result.universityName} · {result.recruitmentUnit}</h2><p>{result.admissionType} / {result.ruleName} v{result.ruleVersion}</p><div className="result-counts"><span>반영 <strong>{result.includedCourseCount}</strong>과목</span><span>제외 <strong>{result.excludedCourseCount}</strong>과목</span></div>{result.sourceDocument && <p className="result-source">근거: {result.sourceDocument} {result.sourcePages && `p.${result.sourcePages}`}</p>}{result.warnings.map((warning) => <p className="warning" key={warning}>⚠ {warning}</p>)}</div>
       <CalculationTrace summary={result.calculationSummary} aggregation={result.scoreAggregation} />
       <details><summary>과목별 계산 근거 보기</summary>{result.calculations.map((item, index) => { const appliedSubject = item.appliedSubjectCategory ?? item.subjectCategory; return <div className={`calculation-line ${item.included ? '' : 'is-excluded'}`} key={index}><strong>{item.courseName}</strong><span>{item.effectiveGrade}등급 → {item.convertedScore}점</span><span>{item.subjectCategory !== appliedSubject && `${item.subjectCategory} → ${appliedSubject} · `}학년 {item.gradeWeight} × 교과 {item.subjectWeight} × 단위 {item.credits}</span><span>{item.included ? `가중점수 ${item.weightedScore}` : item.exclusionReason}</span></div>; })}</details>
     </section>

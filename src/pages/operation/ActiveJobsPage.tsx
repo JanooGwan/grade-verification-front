@@ -19,7 +19,7 @@ export default function ActiveJobsPage() {
   const data = jobs.data;
   const count = (data?.verifications.length ?? 0) + (data?.exports.length ?? 0) + (data?.imports.length ?? 0);
   return <main className="operations-page">
-    <header className="page-header"><div className="brand-mark">↻</div><div><h1>진행 중인 작업</h1>
+    <header className="page-header"><div><h1>진행 중인 작업</h1>
       <p className="page-description">서버에서 처리 중인 저장, 성적 검증, 파일 생성을 확인합니다.</p></div></header>
     {jobs.isError && <div className="error-banner" role="alert">작업 상태를 불러오지 못했습니다. 서버 연결을 확인해 주세요.</div>}
     <section className="ops-panel"><div className="ops-panel-heading"><h2>작업 목록</h2>

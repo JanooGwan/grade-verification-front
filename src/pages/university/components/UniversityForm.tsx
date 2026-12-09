@@ -39,7 +39,6 @@ export default function UniversityForm({
     <form className="university-form" onSubmit={handleSubmit}>
       <div className="form-heading">
         <div>
-          <p className="eyebrow">University profile</p>
           <h2>{editingUniversity ? '대학교 정보 수정' : '새 대학교 등록'}</h2>
         </div>
         {editingUniversity && (

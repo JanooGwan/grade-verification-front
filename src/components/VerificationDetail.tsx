@@ -28,7 +28,6 @@ export default function VerificationDetail({ result, exporting = false, onExport
     <section className="student-verification-result">
       <div className="verification-result-heading">
         <div>
-          <p className="section-step">VERIFICATION RESULT</p>
           <h3>{result.universityName} 최종 환산 결과</h3>
           <p>{result.admissionType} · {result.recruitmentUnit} · {result.ruleName} v{result.ruleVersion}</p>
         </div>

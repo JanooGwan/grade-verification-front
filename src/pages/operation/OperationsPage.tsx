@@ -19,7 +19,7 @@ export default function OperationsPage() {
   const years = [...new Set(rows.flatMap((row) => row.admissionYear === null ? [] : [row.admissionYear]))].sort((a, b) => b - a);
   const shown = year === 'ALL' ? rows : rows.filter((row) => row.admissionYear === Number(year));
   return <main className="operations-page">
-    <header className="page-header"><div className="brand-mark">DB</div><div>
+    <header className="page-header"><div>
       <h1>데이터 현황</h1><p className="page-description">대학과 모집연도별 저장 여부와 최근 처리 시각을 확인합니다.</p>
     </div></header>
     {query.isError && <div className="error-banner" role="alert">데이터 현황을 불러오지 못했습니다.</div>}

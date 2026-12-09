@@ -124,7 +124,6 @@ export default function StudentApplicationPanel({ transcript }: { transcript: St
     <section className="application-workspace">
       <div className="application-heading">
         <div>
-          <p className="section-step">APPLICATION & RULE MATCH</p>
           <h3>지원 정보와 반영 기준 자동 연결</h3>
           <p>지원 대학·전형·모집단위를 등록하면 게시된 반영 기준을 자동으로 찾아 계산합니다.</p>
         </div>
