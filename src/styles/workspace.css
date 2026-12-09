@@ -1,0 +1,379 @@
+:root {
+  --canvas: #f4f6fa;
+  --subtle: #f7f9fc;
+  --ink: #18243a;
+  --muted: #526179;
+  --navy: #162640;
+  --on-dark: #e4ecff;
+  --accent: #2859cf;
+  --accent-text: #20499f;
+  --tint: #eaf1ff;
+  --line: #dce3ed;
+  --control-line: #b7c4d6;
+  --focus: #1264df;
+  --shadow: 0 2px 5px rgb(21 38 68 / 5%);
+  --panel-radius: 14px;
+  --rail: 236px;
+  color: var(--ink);
+  font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+  accent-color: var(--accent);
+}
+.app-shell {
+  min-height: 100vh;
+}
+.app-content {
+  min-width: 0;
+  margin-left: var(--rail);
+}
+.app-nav {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  width: var(--rail);
+  overflow-y: auto;
+  background: var(--navy);
+  padding: 0 15px 24px;
+}
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 25px 10px;
+  border-bottom: 1px solid #ffffff24;
+  color: white;
+  font-size: 1.14rem;
+  letter-spacing: -0.04em;
+}
+.app-brand svg {
+  color: #426fe7;
+}
+.nav-group {
+  display: grid;
+  gap: 4px;
+  margin-top: 26px;
+}
+.nav-group > span {
+  padding: 0 13px 7px;
+  color: #a3b5cf;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.app-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 45px;
+  padding: 0 13px;
+  border-radius: 8px;
+  color: var(--on-dark);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 140ms ease;
+}
+.app-nav a:hover {
+  background: #ffffff12;
+}
+.app-nav a.is-current {
+  background: #315ecb;
+  color: white;
+}
+.app-nav a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+.app-content main {
+  width: min(1320px, calc(100% - clamp(40px, 6vw, 108px)));
+  padding-top: 38px;
+}
+.app-content main > header {
+  margin-bottom: 26px;
+}
+main > header :is(.brand-mark, .eyebrow) {
+  display: none;
+}
+main > header h1 {
+  font-size: clamp(1.55rem, 2.1vw, 2rem);
+  letter-spacing: -0.045em;
+  line-height: 1.36;
+}
+main > header .page-description {
+  margin-top: 7px;
+  max-width: 76ch;
+  font-size: 0.94rem;
+  word-break: keep-all;
+}
+main h2 {
+  font-size: 1.15rem;
+}
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+main :is(input, select, textarea):focus-visible {
+  border-color: var(--accent);
+}
+main :is(button, select, input):not([type='checkbox'], [type='radio']) {
+  border-radius: 7px;
+}
+main button:enabled:hover {
+  filter: brightness(0.94);
+}
+main :is(.ops-data-table, .saved-verification-table) th {
+  background: #edf2f9;
+  color: #354763;
+  padding-block: 14px;
+}
+main :is(.ops-data-table, .saved-verification-table) td {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+main .saved-verification-table tbody tr:hover td {
+  background: var(--subtle);
+}
+main .saved-verification-table tr.is-selected td,
+main .saved-verification-batch-list button.is-selected {
+  background: var(--tint);
+}
+main .saved-verification-table tr.is-selected td:first-child {
+  box-shadow: inset 3px 0 var(--accent);
+}
+main .saved-verification-batch-list strong {
+  font-size: 0.95rem;
+}
+main .transcript-import-heading {
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--line);
+}
+main .transcript-import-form {
+  padding: 24px;
+}
+main .transcript-import-main {
+  grid-template-columns: 132px minmax(160px, 1fr) minmax(230px, 1.7fr) 128px;
+  gap: 16px;
+}
+main .transcript-import-main :is(label, button, .transcript-file-field) {
+  font-size: 0.875rem;
+}
+main .transcript-file-control > .transcript-file-button {
+  color: var(--accent-text);
+  background: var(--tint);
+}
+main .stored-verification-control {
+  background: var(--tint);
+  border-color: #c6d7f6;
+}
+main .stored-verification-control button,
+main .transcript-import-main button {
+  background: var(--accent);
+  min-height: 44px;
+}
+main .stored-verification-control strong {
+  font-size: 1rem;
+}
+main .lifecycle-panel {
+  background: white;
+  border-color: var(--line);
+}
+main .pdf-extraction {
+  background: var(--subtle);
+  border-color: var(--line);
+}
+main .assistant-message p {
+  font-size: 0.92rem;
+}
+main .assistant-suggestions button {
+  min-height: 44px;
+}
+main .ops-panel-heading {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+main .ops-data-controls {
+  flex-wrap: wrap;
+}
+@media (min-width: 921px) and (max-width: 1330px), (max-width: 920px) {
+  main .pdf-extraction,
+  main .transcript-import-main,
+  main .saved-verification-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main .transcript-import-main > :nth-child(3),
+  main .transcript-import-main button {
+    grid-column: auto;
+  }
+  main .saved-verification-filter__status {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 920px) {
+  .app-content {
+    margin-left: 0;
+  }
+  .app-nav {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    padding: 7px 0;
+    overflow: visible;
+  }
+  .app-brand,
+  .nav-group > span {
+    display: none;
+  }
+  .app-nav nav {
+    display: flex;
+    overflow-x: auto;
+    padding: 0 10px;
+    gap: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #637a9e var(--navy);
+  }
+  .nav-group {
+    display: flex;
+    flex: none;
+    margin: 0;
+  }
+  .app-nav a {
+    gap: 8px;
+  }
+  html {
+    scroll-padding-top: 76px;
+  }
+  .app-content main {
+    padding-top: 24px;
+  }
+}
+@media (max-width: 620px) {
+  .app-content main {
+    width: calc(100% - 28px);
+  }
+  .app-content main > header {
+    margin-bottom: 18px;
+  }
+  main .transcript-import-heading,
+  main .transcript-import-form {
+    padding: 18px 16px;
+  }
+  main .pdf-extraction,
+  main .transcript-import-main,
+  main .saved-verification-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main .stored-verification-control {
+    margin-inline: 16px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  main .saved-verification-search {
+    flex-wrap: wrap;
+  }
+  main .assistant-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  main .assistant-chat {
+    order: -1;
+    min-height: 420px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    transition: none;
+    scroll-behavior: auto;
+  }
+}
+.mobile-navigation {
+  display: none;
+}
+main .ops-panel-heading > button,
+main .ops-panel-heading select {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--control-line);
+  color: var(--ink);
+  background: white;
+  font: inherit;
+  font-size: 0.875rem;
+}
+main .ops-panel-heading > button {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+main .ops-panel-heading + p:not(.ops-data-note) {
+  margin: 18px 0;
+  padding: 32px 16px;
+  text-align: center;
+  background: var(--subtle);
+  color: var(--muted);
+  border-radius: 8px;
+}
+main .ops-data-note {
+  text-align: left;
+  line-height: 1.65;
+}
+main .rule-concept,
+main .pdf-preview-panel {
+  background: var(--subtle);
+  border-color: var(--line);
+}
+main .rule-concept li {
+  word-break: keep-all;
+}
+main .rule-concept p,
+main .pdf-extraction-copy p {
+  color: var(--muted);
+}
+@media (max-width: 620px) {
+  .app-nav {
+    display: flex;
+    align-items: center;
+    padding: 8px 14px;
+  }
+  .app-nav .app-brand {
+    display: flex;
+    padding: 0;
+    border: 0;
+    font-size: 0.93rem;
+  }
+  .app-brand svg {
+    width: 27px;
+    height: 27px;
+  }
+  .app-nav nav {
+    margin-left: auto;
+    padding: 0;
+  }
+  .app-nav .nav-group {
+    display: none;
+  }
+  .mobile-navigation {
+    display: block;
+    max-width: 47vw;
+    min-height: 44px;
+    padding: 0 8px;
+    color: white;
+    background: var(--navy);
+    border: 1px solid #7386a4;
+    border-radius: 7px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .mobile-navigation:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -3px;
+  }
+  main .rule-concept ol {
+    grid-template-columns: 1fr;
+  }
+}
