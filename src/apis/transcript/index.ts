@@ -93,6 +93,7 @@ export const getSavedVerificationResults = (
   page: number,
   size = 50,
   reviewOnly = false,
+  cursor?: { afterRunId: number } | { beforeRunId: number },
 ) => {
   const params = new URLSearchParams({
     sourceImportId: String(sourceImportId),
@@ -101,6 +102,11 @@ export const getSavedVerificationResults = (
   });
   if (keyword.trim()) params.set('keyword', keyword.trim());
   if (reviewOnly) params.set('reviewOnly', 'true');
+  if (cursor) {
+    const key = 'afterRunId' in cursor ? 'afterRunId' : 'beforeRunId';
+    const id = 'afterRunId' in cursor ? cursor.afterRunId : cursor.beforeRunId;
+    if (Number.isSafeInteger(id) && id > 0) params.set(key, String(id));
+  }
   return apiClient.get<SavedVerificationPage>(`/api/transcripts/saved-verifications?${params.toString()}`);
 };
 

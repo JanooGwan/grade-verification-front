@@ -21,6 +21,18 @@ it('requests the review filter only when explicitly selected', () => {
   expect(url).toContain('page=1');
 });
 
+it('uses a single run ID for keyset navigation and keeps the page number fallback', () => {
+  getSavedVerificationResults(41, '합성', 2, 50, true, { afterRunId: 123 });
+  expect(vi.mocked(apiClient.get).mock.calls.at(-1)![0]).toContain('afterRunId=123');
+  getSavedVerificationResults(41, '', 1, 50, false, { beforeRunId: 124 });
+  const url = vi.mocked(apiClient.get).mock.calls.at(-1)![0];
+  expect(url).toContain('page=1');
+  expect(url).toContain('beforeRunId=124');
+  expect(url).not.toContain('afterRunId');
+  getSavedVerificationResults(41, '', 2, 50, false, { afterRunId: Number.MAX_SAFE_INTEGER + 1 });
+  expect(vi.mocked(apiClient.get).mock.calls.at(-1)![0]).not.toContain('afterRunId');
+});
+
 describe('성적검증 진행 상태', () => {
   it('저장 처리 중 상태를 전달하고 완료 후에만 결과를 조회한다', async () => {
     vi.useFakeTimers();

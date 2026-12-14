@@ -48,7 +48,10 @@ export default function SavedVerificationPage() {
   const [sourceImportId, setSourceImportId] = useState(0);
   const [keywordInput, setKeywordInput] = useState('');
   const [keyword, setKeyword] = useState('');
-  const [page, setPage] = useState(0);
+  const [{ page, cursor }, setPage] = useState<{
+    page: number;
+    cursor?: { afterRunId: number } | { beforeRunId: number };
+  }>({ page: 0 });
   const [reviewOnly, setReviewOnly] = useState(false);
   const [verificationRunId, setVerificationRunId] = useState(0);
   const universities = useQuery(universityQueries.list());
@@ -62,8 +65,8 @@ export default function SavedVerificationPage() {
     : batches.data?.[0]?.sourceImportId ?? 0;
   const selectedBatch = batches.data?.find((batch) => batch.sourceImportId === effectiveSourceImportId);
   const results = useQuery({
-    queryKey: ['saved-verifications', 'results', effectiveSourceImportId, keyword, page, reviewOnly],
-    queryFn: () => getSavedVerificationResults(effectiveSourceImportId, keyword, page, 50, reviewOnly),
+    queryKey: ['saved-verifications', 'results', effectiveSourceImportId, keyword, page, reviewOnly, cursor],
+    queryFn: () => getSavedVerificationResults(effectiveSourceImportId, keyword, page, 50, reviewOnly, cursor),
     enabled: effectiveSourceImportId > 0,
   });
   const detail = useQuery({
@@ -83,7 +86,7 @@ export default function SavedVerificationPage() {
     setVerificationRunId(0);
     setKeywordInput('');
     setKeyword('');
-    setPage(0);
+    setPage({ page: 0 });
     setReviewOnly(false);
     exporter.reset();
   };
@@ -91,7 +94,7 @@ export default function SavedVerificationPage() {
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
     setKeyword(keywordInput.trim());
-    setPage(0);
+    setPage({ page: 0 });
     setVerificationRunId(0);
   };
 
@@ -166,7 +169,7 @@ export default function SavedVerificationPage() {
                       setVerificationRunId(0);
                       setKeywordInput('');
                       setKeyword('');
-                      setPage(0);
+                      setPage({ page: 0 });
                     }}
                   >
                     <span>업로드 #{batch.sourceImportId}</span>
@@ -223,7 +226,7 @@ export default function SavedVerificationPage() {
               <label className="saved-verification-review-filter">
                 <input type="checkbox" checked={reviewOnly} onChange={(event) => {
                   setReviewOnly(event.target.checked);
-                  setPage(0);
+                  setPage({ page: 0 });
                   setVerificationRunId(0);
                 }} /> 동점 검토가 필요한 결과만 보기
               </label>
@@ -265,9 +268,15 @@ export default function SavedVerificationPage() {
 
               {results.data && results.data.totalPages > 1 && (
                 <div className="saved-verification-pagination">
-                  <button type="button" disabled={results.data.first} onClick={() => setPage((current) => current - 1)}>이전</button>
+                  <button type="button" disabled={results.data.first} onClick={() => {
+                    const first = results.data?.content[0];
+                    setPage({ page: page - 1, cursor: first && { beforeRunId: first.verificationRunId } });
+                  }}>이전</button>
                   <span>{results.data.page + 1} / {results.data.totalPages} 페이지</span>
-                  <button type="button" disabled={results.data.last} onClick={() => setPage((current) => current + 1)}>다음</button>
+                  <button type="button" disabled={results.data.last} onClick={() => {
+                    const last = results.data?.content.at(-1);
+                    setPage({ page: page + 1, cursor: last && { afterRunId: last.verificationRunId } });
+                  }}>다음</button>
                 </div>
               )}
             </section>
