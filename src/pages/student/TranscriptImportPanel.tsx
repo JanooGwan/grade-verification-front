@@ -7,6 +7,8 @@ import type { TranscriptImportHistory, TranscriptImportMode } from '@/apis/trans
 import { transcriptQueries, transcriptQueryKeys } from '@/apis/transcript/queries';
 import { universityQueries } from '@/apis/university/queries';
 import { useStoredVerification } from './hooks/useStoredVerification';
+import Icon from '@/components/Icon';
+import GradeFileInput from './GradeFileInput';
 import StoredVerificationProgress from './StoredVerificationProgress';
 
 const SELECTED_UNIVERSITY_STORAGE_KEY = 'student-transcript-selected-university-id';
@@ -188,7 +190,7 @@ export default function TranscriptImportPanel({
   return (
     <section className="transcript-import-panel transcript-import-panel--primary">
       <div className="import-desk">
-        <h2>새 파일 가져오기</h2>
+        <h2><Icon name="upload" size={21} />새 파일 가져오기</h2>
 
         <form className="transcript-import-form" onSubmit={submitImport}>
           <div className="transcript-import-main">
@@ -217,9 +219,13 @@ export default function TranscriptImportPanel({
                 disabled={importer.isPending}
                 onChange={(event) => {
                   const nextUniversityId = Number(event.target.value);
+                  const nextCode = universities.data?.find((item) => item.id === nextUniversityId)?.code;
+                  if (file && (nextCode === 'MJC') !== isMjcSource && !file.name.toLowerCase().endsWith('.xlsx')) {
+                    setFile(null);
+                  }
                   setRememberedUniversityId(nextUniversityId);
                   rememberUniversityId(nextUniversityId);
-                  if (universities.data?.find((item) => item.id === nextUniversityId)?.code !== 'KBOK') {
+                  if (nextCode !== 'KBOK') {
                     setVocationalTrainingFile(null);
                   }
                   verification.reset();
@@ -228,7 +234,7 @@ export default function TranscriptImportPanel({
                   sourceImporter.reset();
                 }}
               >
-                <option value="">선택</option>
+                <option value="">{universities.isLoading ? '불러오는 중…' : '대학교 선택'}</option>
                 {universities.data
                   ?.filter((item) => item.active)
                   .map((item) => (
@@ -238,9 +244,8 @@ export default function TranscriptImportPanel({
                   ))}
               </select>
             </label>
-            <ExcelFilePicker
-              id="transcript-file"
-              label="성적 파일"
+            <GradeFileInput
+              key={isMjcSource ? 'mjc' : 'excel'}
               file={file}
               accept={isMjcSource ? '.csv,.zip,.xlsx' : '.xlsx,.xls'}
               hint={isMjcSource ? '변환 프로그램으로 만든 통합 CSV(최대 1GB), 원자료 ZIP 또는 기존 통합 Excel(각 최대 200MB)을 선택하세요.' : undefined}
@@ -252,19 +257,10 @@ export default function TranscriptImportPanel({
                 sourceImporter.reset();
               }}
             />
-            <button disabled={!file || !universityId || hasActiveImport || importer.isPending || sourceImporter.isPending}>
-              {sourceImporter.isPending
-                ? '업로드 중…'
-                : importer.isPending
-                  ? '저장 중…'
-                  : isSourceImport
-                    ? '대용량 파일 저장'
-                    : '저장 후 검증'}
-            </button>
           </div>
 
           <details className="transcript-import-options">
-            <summary>저장 방식과 추가 파일</summary>
+            <summary><Icon name="sliders" size={18} />저장 방식과 추가 파일<Icon name="down" size={18} /></summary>
             <div>
               <label htmlFor="transcript-import-mode">
                 저장 정책
@@ -305,6 +301,16 @@ export default function TranscriptImportPanel({
               )}
             </div>
           </details>
+          <button className="submit-grades" disabled={!file || !universityId || hasActiveImport || importer.isPending || sourceImporter.isPending}>
+            <Icon name="check" />
+            {sourceImporter.isPending
+              ? '업로드 중…'
+              : importer.isPending
+                ? '저장 중…'
+                : isSourceImport
+                  ? '대용량 파일 저장'
+                  : '저장 후 검증'}
+          </button>
         </form>
 
         {error && (
@@ -333,23 +339,6 @@ export default function TranscriptImportPanel({
             <p>{sourceImporter.data.message}</p>
           </div>
         )}
-
-        <div className="stored-verification-control">
-          <h2>저장본 다시 검증</h2>
-          <p>
-            {latestCompletedImport
-              ? <><b>{latestCompletedImport.originalFileName}</b></>
-              : '위에서 대학과 기준연도를 선택하면 가장 최근에 저장한 파일을 다시 검증할 수 있습니다.'}
-          </p>
-          <button
-            className="primary-action"
-            type="button"
-            disabled={!universityId || hasActiveImport || verificationRunning || verificationStatusUnavailable || importer.isPending || sourceImporter.isPending}
-            onClick={() => verification.mutate()}
-          >
-            {hasActiveImport ? '저장 처리 중…' : verificationRunning ? '검증 중…' : verificationStatusError ? '작업 상태 확인 실패' : verificationStatusUnavailable ? '작업 상태 확인 중…' : '다시 검증'}
-          </button>
-        </div>
 
       </div>
       {verificationStatusError && <div className="error-banner" role="alert">진행 중인 작업을 확인할 수 없습니다. 서버 연결을 확인해 주세요.</div>}
@@ -473,58 +462,88 @@ export default function TranscriptImportPanel({
       )}
 
       <div className="import-history">
-        <h2>
-          최근 저장 이력
-          {universityId > 0 && (
-            <small>{history.isLoading ? '불러오는 중…' : `${history.data?.length ?? 0}건`}</small>
+        <div className="history-heading">
+          <h2><Icon name="rule-history" size={22} />최근 저장 이력
+            {!!history.data?.length && <small>{history.data.length}건</small>}
+          </h2>
+          <a href="/verification-results">검증 결과 보기<Icon name="right" size={16} /></a>
+        </div>
+        <div className="history-body">
+          {!history.data?.length && (
+            <div className="import-history-empty" role="status">
+              <img src="/records.svg" width="80" height="72" alt="" />
+              <strong>
+                {!universityId ? '대학교를 선택해 주세요'
+                  : history.isLoading ? '저장 이력을 불러오는 중입니다'
+                  : history.isError ? '저장 이력을 불러오지 못했습니다'
+                  : '아직 저장한 파일이 없습니다'}
+              </strong>
+              {!universityId && <p>선택한 대학의 최근 파일과 처리 상태를 확인할 수 있습니다.</p>}
+              {universityId > 0 && history.isError && <button type="button" className="outline-button" onClick={() => history.refetch()}>다시 시도</button>}
+            </div>
           )}
-        </h2>
-        {universityId === 0 && (
-          <p className="import-history-empty">대학을 선택하면 최근 파일과 처리 상태가 표시됩니다.</p>
-        )}
-        {universityId > 0 && !history.isLoading && history.data?.length === 0 && (
-          <p className="import-history-empty">아직 저장한 파일이 없습니다.</p>
-        )}
-        {history.data?.slice(0, 8).map((item) => (
-          <span key={item.importId}>
-            <b>
-              #{item.importId} {item.originalFileName}
-            </b>
-            <small>
-              {item.status === 'QUEUED' ? '대기 중' : item.status === 'PROCESSING' ? '처리 중'
-                : item.status === 'COMPLETED' ? '완료'
-                : item.status === 'COMPLETED_WITH_ERRORS' ? '일부 오류'
-                : item.status === 'FAILED' ? '실패' : item.status}
-              {item.sourceFormat === 'SYU_SOURCE_WORKBOOK_V1' && item.sourceAdmissionYear
-                ? ` · ${item.sourceAdmissionYear} 데이터 → ${item.admissionYear} 규칙`
-                : ` · ${item.admissionYear}학년도`}
-              {' · '}{item.importedRows.toLocaleString()}/{item.totalRows.toLocaleString()}행 · 오류{' '}
-              {item.failedRows.toLocaleString()} ·{' '}
-              {new Date(item.createdAt).toLocaleString()}
-            </small>
-            {item.errorMessage && <small>{item.errorMessage}</small>}
-            {(item.status === 'COMPLETED' || item.status === 'COMPLETED_WITH_ERRORS')
-              && (item.sourceFormat === 'SYU_SOURCE_WORKBOOK_V1' || item.hasSavedVerificationResults) && (
-              <button
-                className="import-history-download"
-                type="button"
-                disabled={historyExporter.isPending}
-                onClick={() => historyExporter.mutate(item)}
-              >
-                {historyExporter.isPending && historyExporter.variables?.importId === item.importId
-                  ? '파일 생성 중…'
-                  : '엑셀 내보내기'}
-              </button>
-            )}
-            {(item.status === 'COMPLETED' || item.status === 'COMPLETED_WITH_ERRORS')
-              && item.sourceFormat !== 'SYU_SOURCE_WORKBOOK_V1'
-              && !item.hasSavedVerificationResults && (
-              <small className="import-history-verification-pending">
-                검증 결과를 DB에 저장하면 내보낼 수 있습니다.
+          {history.data?.slice(0, 8).map((item) => (
+            <article key={item.importId} className="history-entry">
+              <strong>{item.originalFileName}</strong>
+              <b data-status={item.status}>
+                {item.status === 'QUEUED' ? '대기 중' : item.status === 'PROCESSING' ? '처리 중'
+                  : item.status === 'COMPLETED' ? '완료'
+                  : item.status === 'COMPLETED_WITH_ERRORS' ? '일부 오류'
+                  : item.status === 'FAILED' ? '실패' : item.status}
+              </b>
+              <small>
+                #{item.importId}
+                {item.sourceFormat === 'SYU_SOURCE_WORKBOOK_V1' && item.sourceAdmissionYear
+                  ? ` · ${item.sourceAdmissionYear} 데이터 → ${item.admissionYear} 규칙`
+                  : ` · ${item.admissionYear}학년도`}
+                {' · '}{item.importedRows.toLocaleString()}/{item.totalRows.toLocaleString()}행 · 오류{' '}
+                {item.failedRows.toLocaleString()}건
               </small>
-            )}
-          </span>
-        ))}
+              {item.errorMessage && <small>{item.errorMessage}</small>}
+              <time dateTime={item.createdAt}>
+                {new Date(item.createdAt).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })}
+              </time>
+              {(item.status === 'COMPLETED' || item.status === 'COMPLETED_WITH_ERRORS')
+                && (item.sourceFormat === 'SYU_SOURCE_WORKBOOK_V1' || item.hasSavedVerificationResults) && (
+                <button
+                  className="import-history-download"
+                  type="button"
+                  disabled={historyExporter.isPending}
+                  onClick={() => historyExporter.mutate(item)}
+                >
+                  <Icon name="download" size={16} />
+                  {historyExporter.isPending && historyExporter.variables?.importId === item.importId
+                    ? '파일 생성 중…'
+                    : '엑셀 내보내기'}
+                </button>
+              )}
+              {(item.status === 'COMPLETED' || item.status === 'COMPLETED_WITH_ERRORS')
+                && item.sourceFormat !== 'SYU_SOURCE_WORKBOOK_V1'
+                && !item.hasSavedVerificationResults && (
+                <small className="import-history-verification-pending">
+                  검증 결과를 DB에 저장하면 내보낼 수 있습니다.
+                </small>
+              )}
+            </article>
+          ))}
+        </div>
+        <div className="stored-verification-control">
+          <h2>저장본 다시 검증</h2>
+          <p>
+            {latestCompletedImport
+              ? <><b>{latestCompletedImport.originalFileName}</b></>
+              : '선택한 대학과 기준연도의 최근 저장본을 검증합니다.'}
+          </p>
+          <button
+            className="primary-action"
+            type="button"
+            disabled={!universityId || hasActiveImport || verificationRunning || verificationStatusUnavailable || importer.isPending || sourceImporter.isPending}
+            onClick={() => verification.mutate()}
+          >
+            <Icon name="refresh" size={16} />
+            {hasActiveImport ? '저장 처리 중…' : verificationRunning ? '검증 중…' : verificationStatusError ? '작업 상태 확인 실패' : verificationStatusUnavailable ? '작업 상태 확인 중…' : '다시 검증'}
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
+import Icon from '@/components/Icon';
 import RulesPage from '@/pages/rules/RulesPage';
 import StudentPage from '@/pages/student/StudentPage';
 import UniversityPage from '@/pages/university/UniversityPage';
@@ -18,7 +19,7 @@ type Page =
   | 'rule-history'
   | 'assistant';
 
-const groups: { label: string; items: { page: Page; path: string; label: string }[] }[] = [
+const sidebarGroups: { label: string; items: { page: Page; path: string; label: string }[] }[] = [
   {
     label: '검증 업무',
     items: [
@@ -41,8 +42,9 @@ const groups: { label: string; items: { page: Page; path: string; label: string 
       { page: 'rule-history', path: '/rule-history', label: '변경 이력' },
     ],
   },
-  { label: '도움말', items: [{ page: 'assistant', path: '/assistant', label: 'AI 도우미' }] },
 ];
+const assistant = { page: 'assistant', path: '/assistant', label: 'AI 도우미' } as const;
+const groups = [...sidebarGroups, { label: '도움말', items: [assistant] }];
 const navigation = groups.flatMap((group) => group.items);
 
 function pageFromPath(pathname: string): Page {
@@ -51,7 +53,9 @@ function pageFromPath(pathname: string): Page {
 
 export default function App() {
   const [page, setPage] = useState<Page>(() => pageFromPath(window.location.pathname));
-  const currentNavigationRef = useRef<HTMLAnchorElement | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const groupLabel = groups.find((group) => group.items.some((item) => item.page === page))?.label;
+  const pageLabel = navigation.find((item) => item.page === page)?.label;
 
   useEffect(() => {
     if (!navigation.some((item) => item.path === window.location.pathname)) {
@@ -63,9 +67,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = navigation.find((item) => item.page === page)?.label + ' | 입학 성적 검증';
-    currentNavigationRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [page]);
+    document.title = pageLabel + ' | 입학 성적 검증';
+  }, [pageLabel]);
 
   const navigate = (nextPage: Page) => {
     const target = navigation.find((item) => item.page === nextPage);
@@ -82,16 +85,17 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className={collapsed ? 'app-shell is-collapsed' : 'app-shell'}>
+      <a className="skip-link" href="#workspace">
+        본문 바로가기
+      </a>
       <header className="app-nav">
         <div className="masthead">
           <div className="app-brand">
-            <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-              <path fill="currentColor" d="M1 2h6v26H1zM11 2h18v5H11zM11 12h13v5H11zM11 22h8v6h-8z" />
-            </svg>
+            <img src="/mark.svg" width="35" height="35" alt="" />
             <strong>입학 성적 검증</strong>
           </div>
-          <nav aria-label="주요 메뉴">
+          <nav id="navigation" aria-label="주요 메뉴">
             <select
               className="mobile-navigation"
               aria-label="화면 이동"
@@ -108,19 +112,21 @@ export default function App() {
                 </optgroup>
               ))}
             </select>
-            {groups.map((group) => (
+            {sidebarGroups.map((group) => (
               <div className="nav-group" key={group.label}>
                 <span>{group.label}</span>
                 {group.items.map((item) => (
                   <a
                     key={item.page}
                     href={item.path}
-                    ref={page === item.page ? currentNavigationRef : undefined}
+                    title={item.label}
+                    aria-label={item.label}
                     className={page === item.page ? 'is-current' : ''}
                     aria-current={page === item.page ? 'page' : undefined}
                     onClick={(event) => handleNavigation(event, item.page)}
                   >
-                    {item.label}
+                    <Icon name={item.page} />
+                    <span>{item.label}</span>
                   </a>
                 ))}
               </div>
@@ -129,14 +135,41 @@ export default function App() {
         </div>
       </header>
       <div className="app-content">
-        {page === 'rules' && <RulesPage />}
-        {page === 'students' && <StudentPage />}
-        {page === 'saved-verifications' && <SavedVerificationPage />}
-        {page === 'university' && <UniversityPage />}
-        {page === 'operations' && <OperationsPage />}
-        {page === 'active-jobs' && <ActiveJobsPage />}
-        {page === 'rule-history' && <RuleChangeHistoryPage />}
-        {page === 'assistant' && <AssistantPage />}
+        <div className="workspace-bar">
+          <button
+            type="button"
+            aria-label={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
+            aria-expanded={!collapsed}
+            aria-controls="navigation"
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            <Icon name="panel" />
+          </button>
+          <div className="location">
+            {groupLabel}
+            <Icon name="right" size={15} />
+            <strong>{pageLabel}</strong>
+          </div>
+          <a
+            className="assistant-link"
+            href={assistant.path}
+            aria-current={page === 'assistant' ? 'page' : undefined}
+            onClick={(event) => handleNavigation(event, 'assistant')}
+          >
+            <Icon name="assistant" size={18} />
+            {assistant.label}
+          </a>
+        </div>
+        <div id="workspace" tabIndex={-1}>
+          {page === 'rules' && <RulesPage />}
+          {page === 'students' && <StudentPage />}
+          {page === 'saved-verifications' && <SavedVerificationPage />}
+          {page === 'university' && <UniversityPage />}
+          {page === 'operations' && <OperationsPage />}
+          {page === 'active-jobs' && <ActiveJobsPage />}
+          {page === 'rule-history' && <RuleChangeHistoryPage />}
+          {page === 'assistant' && <AssistantPage />}
+        </div>
       </div>
     </div>
   );
