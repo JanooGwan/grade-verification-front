@@ -83,7 +83,8 @@ export default function UniversityPage() {
           <div className="list-heading">
             <div>
               <h2>
-                등록 대학 {universities.length}곳 <small>사용 중 {activeCount}곳</small>
+                등록 대학 {universities.length}곳
+                {activeCount < universities.length && <small>검증 대상 {activeCount}곳</small>}
               </h2>
             </div>
             <button className="text-button" type="button" onClick={() => universitiesQuery.refetch()}>
@@ -109,7 +110,7 @@ export default function UniversityPage() {
           ) : universities.length === 0 ? (
             <div className="empty-state">
               <strong>등록된 대학이 없습니다.</strong>
-              <span>대학 코드와 대학명을 입력해 등록하세요.</span>
+              <span>대학 코드와 이름을 입력하세요.</span>
             </div>
           ) : (
             <div className="university-list">
@@ -144,7 +145,7 @@ export default function UniversityPage() {
         title="대학교를 삭제할까요?"
         description={
           universityPendingDelete
-            ? `${universityPendingDelete.name}의 학생 정보, 지원 내역, 검증 결과, 업로드 자료와 반영 기준을 모두 삭제합니다. 삭제 후에는 복구할 수 없습니다.`
+            ? `${universityPendingDelete.name}의 학생 정보, 지원 내역, 검증 결과, 업로드 자료와 반영 기준이 모두 삭제됩니다. 이 작업은 되돌릴 수 없습니다.`
             : ''
         }
         confirmLabel="대학교 삭제"

@@ -60,7 +60,7 @@ export default function GradeFileInput({ file, accept, hint, onChange }: GradeFi
         />
         <img src="/grade-file.svg" width="84" height="63" alt="" />
         <div id="file-instructions" aria-live="polite">
-          <strong>{file ? file.name : '파일을 여기로 끌어 놓으세요'}</strong>
+          <strong>{file ? file.name : '파일을 여기에 끌어다 놓으세요'}</strong>
           <small>
             {file
               ? file.size >= 1048576

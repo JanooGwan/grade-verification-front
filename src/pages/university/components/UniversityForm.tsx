@@ -71,10 +71,7 @@ export default function UniversityForm({
 
       {editingUniversity && (
         <label className="toggle-row" htmlFor="university-active">
-          <span>
-            <strong>사용 상태</strong>
-            <small>체크를 해제하면 이 대학은 검증 대상에서 빠집니다.</small>
-          </span>
+          <strong>검증 대상에 포함</strong>
           <input
             id="university-active"
             type="checkbox"
@@ -85,7 +82,7 @@ export default function UniversityForm({
       )}
 
       <button className="primary-button" type="submit" disabled={isSubmitting}>
-        {isSubmitting ? '저장 중…' : editingUniversity ? '변경 사항 저장' : '대학교 등록'}
+        {isSubmitting ? '저장 중…' : editingUniversity ? '변경 사항 저장' : '등록'}
       </button>
     </form>
   );

@@ -178,7 +178,7 @@ export default function SavedVerificationPage() {
               {!batches.isLoading && !batches.isError && batches.data?.length === 0 && (
                 <div className="saved-verification-empty">
                   <strong>저장된 검증 결과가 없습니다.</strong>
-                  <span>‘학생 검증’에서 먼저 성적을 검증하세요.</span>
+                  <span>‘학생 검증’에서 성적 파일을 등록하세요.</span>
                 </div>
               )}
             </section>
@@ -186,7 +186,7 @@ export default function SavedVerificationPage() {
 
         </aside>
         <div className="result-reader">
-          {!selectedBatch && !requestError && (!universityId || batches.isLoading) && <p className="list-empty">{!universityId ? '조회할 대학과 모집연도를 선택하세요.' : '저장 회차를 불러오는 중…'}</p>}
+          {!selectedBatch && !requestError && (!universityId || batches.isLoading) && <p className="list-empty">{!universityId ? '대학과 모집연도를 선택하세요.' : '저장 회차를 불러오는 중…'}</p>}
           {selectedBatch && (
             <section className="saved-verification-results" aria-labelledby="saved-verification-results-title">
               <div className="saved-verification-section-heading">
@@ -216,7 +216,7 @@ export default function SavedVerificationPage() {
                       aria-label="검증 결과 검색"
                       value={keywordInput}
                       onChange={(event) => setKeywordInput(event.target.value)}
-                      placeholder="수험번호·이름·전형·모집단위 검색"
+                      placeholder="수험번호, 이름, 전형, 모집단위"
                     />
                     <button type="submit">검색</button>
                   </form>

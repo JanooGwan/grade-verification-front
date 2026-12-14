@@ -259,23 +259,15 @@ main .import-history-empty {
 }
 .history-entry > b {
   justify-self: end;
-  color: var(--accent-text);
-  background: var(--tint);
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-size: 0.81rem;
-}
-.history-entry [data-status='COMPLETED'] {
-  color: #11644d;
-  background: #def7ec;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 600;
 }
 .history-entry [data-status='FAILED'] {
   color: #a62b32;
-  background: #feeaea;
 }
 .history-entry [data-status='COMPLETED_WITH_ERRORS'] {
   color: #825017;
-  background: #fff2d4;
 }
 .history-entry small {
   grid-column: 1 / -1;

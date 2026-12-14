@@ -78,18 +78,14 @@ export default function OperationsPage() {
                   </td>
                   <td>{row.admissionYear ? `${row.admissionYear}학년도` : '-'}</td>
                   <td>
-                    <span className={`ops-status-badge ${row.studentDataPresent ? 'is-ready' : 'is-empty'}`}>
-                      {row.studentDataPresent ? '있음' : '없음'}
-                    </span>
+                    {row.studentDataPresent ? '있음' : '없음'}
                   </td>
                   <td>
                     {row.latestImportStatus ? statusLabels[row.latestImportStatus] : '이력 없음'}
                     <small>{time(row.latestImportAt)}</small>
                   </td>
                   <td>
-                    <span className={`ops-status-badge ${row.verificationDataPresent ? 'is-ready' : 'is-empty'}`}>
-                      {row.verificationDataPresent ? '있음' : '없음'}
-                    </span>
+                    {row.verificationDataPresent ? '있음' : '없음'}
                     <small>{time(row.latestVerificationAt)}</small>
                   </td>
                 </tr>
@@ -101,7 +97,7 @@ export default function OperationsPage() {
             <div className="ops-data-empty">조회할 자료가 없습니다.</div>
           )}
         </div>
-        <p className="ops-data-note">1분마다 갱신합니다. 일괄 검증 결과는 업로드한 파일과 연결된 건만 표시합니다.</p>
+        <p className="ops-data-note">1분마다 갱신합니다. 일괄 검증 결과에는 업로드한 파일로 검증한 건만 포함합니다.</p>
       </section>
     </main>
   );

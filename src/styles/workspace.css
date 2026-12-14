@@ -499,7 +499,6 @@ main .rule-views button[aria-pressed='true'] {
 .rule-admin-toggle .status-badge {
   grid-area: state;
   justify-self: start;
-  border-radius: 3px;
   font-weight: 650;
 }
 .rule-admin-toggle strong {
@@ -1047,11 +1046,6 @@ main .assistant-suggestions button:hover {
 }
 .rule-detail .rule-detail-grid {
   gap: 22px;
-}
-.rule-detail .rule-detail-intro > span,
-.rule-detail .rule-chip-list span {
-  background: var(--subtle);
-  border-radius: 3px;
 }
 .rule-detail .rule-score-table span,
 .rule-detail .rule-value-list span {

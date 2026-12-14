@@ -48,7 +48,7 @@ export default function RuleChangeHistoryPage() {
           </article>
         ))}
         <p className="ops-data-note">
-          코드와 논의 기록에서 확인한 주요 변경 사항입니다. 변경 일시는 커밋 기준으로, 실제 배포 시각과 다를 수 있습니다.
+          코드와 논의 기록에서 확인한 주요 변경 사항입니다. 커밋 시각과 실제 배포 시각은 다를 수 있습니다.
         </p>
       </section>
     </main>

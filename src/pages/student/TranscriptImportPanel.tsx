@@ -248,7 +248,7 @@ export default function TranscriptImportPanel({
               key={isMjcSource ? 'mjc' : 'excel'}
               file={file}
               accept={isMjcSource ? '.csv,.zip,.xlsx' : '.xlsx,.xls'}
-              hint={isMjcSource ? '변환한 통합 CSV는 최대 1GB, 원자료 ZIP과 통합 엑셀 파일은 각각 최대 200MB까지 올릴 수 있습니다.' : undefined}
+              hint={isMjcSource ? '변환 프로그램으로 만든 통합 CSV는 1GB까지, 원자료 ZIP과 통합 엑셀은 각각 200MB까지 올릴 수 있습니다.' : undefined}
               onChange={(selectedFile) => {
                 setFile(selectedFile);
                 verification.reset();
@@ -263,7 +263,7 @@ export default function TranscriptImportPanel({
             <summary><Icon name="sliders" size={18} />저장 옵션과 추가 파일<Icon name="down" size={18} /></summary>
             <div>
               <label htmlFor="transcript-import-mode">
-                오류가 있는 행을 발견하면
+                오류 처리
                 <select
                   id="transcript-import-mode"
                   value={mode}
@@ -275,7 +275,7 @@ export default function TranscriptImportPanel({
               </label>
               <ExcelFilePicker
                 id="transcript-school-info-file"
-                label="추가정보 파일"
+                label="추가 정보 파일"
                 file={schoolInfoFile}
                 hint="출신 고교 유형을 구분할 때만 첨부하세요."
                 onChange={(selectedFile) => {
@@ -321,14 +321,14 @@ export default function TranscriptImportPanel({
 
         {isSyuSource && !sourceImporter.data && (
           <p className="warning">
-            삼육대 대용량 파일은 미리보기 없이 백그라운드에서 처리합니다. 파일의 입학연도와 검증 기준연도가 달라도
-            선택한 기준연도의 모집요강을 적용합니다. 입학연도가 여러 개라면 연도별로 파일을 나눠 올리세요.
+            삼육대 대용량 파일은 미리보기 없이 백그라운드에서 처리합니다. 입학연도와 검증 기준연도가 다르면 선택한 기준연도의 모집요강을 적용합니다.
+            여러 입학연도가 한 파일에 섞여 있으면 저장할 수 없습니다. 연도별로 나눠 올리세요.
           </p>
         )}
 
         {isMjcSource && (
           <p className="warning">
-            통합 CSV에는 원본 학년도와 파일별 건수가 없습니다. 선택한 학년도가 맞는지, 누락된 자료는 없는지 확인하세요.
+            통합 CSV에는 원본 학년도와 파일별 건수가 없습니다. 저장 전에 학년도와 누락 여부를 확인하세요.
             ZIP 파일에 암호가 있으면 해제한 뒤 올리세요. 저장이 끝나면 ‘다시 검증’을 누르세요.
           </p>
         )}
@@ -349,7 +349,7 @@ export default function TranscriptImportPanel({
           <div className="import-preview-heading">
             <div>
               <h2>성적 검증 완료</h2>
-              <small>지원자별 점수와 계산 근거는 ‘검증 결과’에서 확인하세요.</small>
+              <small>‘검증 결과’에서 지원자별 점수와 계산 근거를 볼 수 있습니다.</small>
             </div>
             <div className="import-preview-actions">
               <button
@@ -379,11 +379,11 @@ export default function TranscriptImportPanel({
           )}
           {completedVerification && <div className="import-preview-summary">
             <span>
-              <small>지원정보</small>
+              <small>지원 건수</small>
               <b>{completedVerification.totalApplications.toLocaleString()}</b>
             </span>
             <span>
-              <small>저장 결과</small>
+              <small>저장 완료</small>
               <b>{completedVerification.savedResults.toLocaleString()}</b>
             </span>
             <span className={completedVerification.failedResults ? 'has-error' : ''}>
@@ -399,8 +399,8 @@ export default function TranscriptImportPanel({
             <div className="verification-preview__heading">
               <h2 id="verification-preview-title">최종 환산 결과</h2>
               <p>
-                전체 {verification.data.preview.totalElements.toLocaleString()}건 · 처음{' '}
-                {verification.data.preview.content.length.toLocaleString()}건 표시
+                전체 {verification.data.preview.totalElements.toLocaleString()}건 중 처음{' '}
+                {verification.data.preview.content.length.toLocaleString()}건
               </p>
             </div>
             {verification.data.preview.content.length > 0 ? (
@@ -473,7 +473,7 @@ export default function TranscriptImportPanel({
             <div className="import-history-empty" role="status">
               <img src="/records.svg" width="80" height="72" alt="" />
               <strong>
-                {!universityId ? '업로드 내역을 보려면 대학을 선택하세요.'
+                {!universityId ? '대학을 선택하세요.'
                   : history.isLoading ? '업로드 내역을 불러오는 중…'
                   : history.isError ? '업로드 내역을 불러오지 못했습니다.'
                   : '아직 업로드한 파일이 없습니다.'}
@@ -520,7 +520,7 @@ export default function TranscriptImportPanel({
                 && item.sourceFormat !== 'SYU_SOURCE_WORKBOOK_V1'
                 && !item.hasSavedVerificationResults && (
                 <small className="import-history-verification-pending">
-                  검증 결과를 저장한 뒤 엑셀로 내보낼 수 있습니다.
+                  엑셀로 내보내려면 검증 결과를 먼저 저장하세요.
                 </small>
               )}
             </article>
@@ -531,7 +531,7 @@ export default function TranscriptImportPanel({
           <p>
             {latestCompletedImport
               ? <><b>{latestCompletedImport.originalFileName}</b></>
-              : '해당 대학과 기준연도에 마지막으로 저장한 파일을 검증합니다.'}
+              : '선택한 대학과 기준연도의 최근 저장 파일'}
           </p>
           <button
             className="primary-action"

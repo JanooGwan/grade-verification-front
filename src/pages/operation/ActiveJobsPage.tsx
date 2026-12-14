@@ -75,7 +75,7 @@ export default function ActiveJobsPage() {
           </article>
         ))}
         <p className="ops-data-note">
-          파일 업로드는 서버가 접수한 뒤 목록에 나타납니다. 파일 저장과 엑셀 생성은 진행률을 알 수 없습니다. 서버를 재시작하면 목록이 초기화됩니다.
+          업로드한 파일은 서버가 접수하면 목록에 나타납니다. 파일 저장과 엑셀 생성 중에는 진행률이 표시되지 않습니다. 서버를 재시작하면 목록이 비워집니다.
         </p>
       </section>
     </main>

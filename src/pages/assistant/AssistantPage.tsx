@@ -13,9 +13,9 @@ interface ChatMessage {
 }
 
 const suggestions = [
-  '등록된 대학 수와 사용 중인 반영 기준 수를 알려 줘',
-  '2027학년도에는 전형별로 몇 명이 지원했어?',
-  '대학별로 최근 검증 결과를 보여 줘',
+  '등록 대학은 몇 곳이고, 게시 중인 반영 기준은 몇 개야?',
+  '2027학년도 전형별 지원자는 몇 명이야?',
+  '최근 검증 결과를 대학별로 보여 줘',
 ];
 
 function errorMessage(error: unknown) {
@@ -152,8 +152,8 @@ export default function AssistantPage() {
         <details className="query-limits">
           <summary>조회 범위와 제한</summary>
           <p>
-            Claude Haiku는 입학 자료를 한 번에 최대 100행까지 조회하며, 원본은 수정하지 않습니다.
-            조회 시간이 길어지면 작업을 중단합니다. 비밀번호, 키, 접속 정보에 관한 질문은 차단합니다.
+            Claude Haiku는 원본을 수정하지 않고 한 번에 최대 100행까지 읽습니다.
+            조회가 오래 걸리면 중단합니다. 비밀번호, 키, 접속 정보에 관한 질문은 차단합니다.
           </p>
         </details>
       </section>
