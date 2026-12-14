@@ -178,7 +178,7 @@ export default function SavedVerificationPage() {
               {!batches.isLoading && !batches.isError && batches.data?.length === 0 && (
                 <div className="saved-verification-empty">
                   <strong>저장된 검증 결과가 없습니다.</strong>
-                  <span>학생 검증 화면에서 성적 검증을 실행해 주세요.</span>
+                  <span>‘학생 검증’에서 먼저 성적을 검증하세요.</span>
                 </div>
               )}
             </section>
@@ -186,7 +186,7 @@ export default function SavedVerificationPage() {
 
         </aside>
         <div className="result-reader">
-          {!selectedBatch && !requestError && (!universityId || batches.isLoading) && <p className="list-empty">{!universityId ? '대학과 모집연도를 선택하면 지원자별 검증 결과를 볼 수 있습니다.' : '저장 회차를 찾고 있습니다.'}</p>}
+          {!selectedBatch && !requestError && (!universityId || batches.isLoading) && <p className="list-empty">{!universityId ? '조회할 대학과 모집연도를 선택하세요.' : '저장 회차를 불러오는 중…'}</p>}
           {selectedBatch && (
             <section className="saved-verification-results" aria-labelledby="saved-verification-results-title">
               <div className="saved-verification-section-heading">
@@ -213,7 +213,7 @@ export default function SavedVerificationPage() {
               <div className="result-tools">
                   <form className="saved-verification-search" onSubmit={submitSearch}>
                     <input
-                      aria-label="저장 결과 검색"
+                      aria-label="검증 결과 검색"
                       value={keywordInput}
                       onChange={(event) => setKeywordInput(event.target.value)}
                       placeholder="수험번호·이름·전형·모집단위 검색"
@@ -257,9 +257,9 @@ export default function SavedVerificationPage() {
                     ))}
                   </tbody>
                 </table>
-                {results.isLoading && <div className="saved-verification-empty">저장 결과를 불러오는 중입니다.</div>}
+                {results.isLoading && <div className="saved-verification-empty">검증 결과를 불러오는 중…</div>}
                 {!results.isLoading && results.data?.content.length === 0 && (
-                  <div className="saved-verification-empty">검색 조건에 맞는 저장 결과가 없습니다.</div>
+                  <div className="saved-verification-empty">검색 조건에 맞는 결과가 없습니다.</div>
                 )}
               </div>
 
@@ -277,12 +277,12 @@ export default function SavedVerificationPage() {
             <section className="saved-verification-detail" aria-labelledby="saved-verification-detail-title">
               <div className="saved-verification-section-heading">
                 <div>
-                  <h2 tabIndex={-1} id="saved-verification-detail-title">저장 결과 상세</h2>
+                  <h2 tabIndex={-1} id="saved-verification-detail-title">검증 결과 상세</h2>
                   {detail.data && <p>{detail.data.applicantNumber} · {detail.data.studentName} · 검증 시각 {dateTime(detail.data.savedAt)}</p>}
                 </div>
                 <button type="button" onClick={() => { document.getElementById(`result-open-${verificationRunId}`)?.focus(); setVerificationRunId(0); }}>상세 닫기</button>
               </div>
-              {detail.isLoading && <div className="saved-verification-empty">과목별 계산 결과를 불러오는 중입니다.</div>}
+              {detail.isLoading && <div className="saved-verification-empty">과목별 계산 결과를 불러오는 중…</div>}
               {detail.data && <VerificationDetail result={detail.data.verification} />}
             </section>
           )}

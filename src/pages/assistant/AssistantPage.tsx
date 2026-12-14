@@ -13,14 +13,14 @@ interface ChatMessage {
 }
 
 const suggestions = [
-  '현재 등록된 대학과 활성화된 반영 기준 수를 알려줘',
-  '2027학년도 전형별 지원자 수를 요약해줘',
-  '최근 성적 검증 결과를 대학별로 정리해줘',
+  '등록된 대학 수와 사용 중인 반영 기준 수를 알려 줘',
+  '2027학년도에는 전형별로 몇 명이 지원했어?',
+  '대학별로 최근 검증 결과를 보여 줘',
 ];
 
 function errorMessage(error: unknown) {
   if (error instanceof ApiError) return error.response?.message ?? error.message;
-  return error instanceof Error ? error.message : 'AI 도우미 요청을 처리하지 못했습니다.';
+  return error instanceof Error ? error.message : '답변을 불러오지 못했습니다. 잠시 후 다시 시도하세요.';
 }
 
 export default function AssistantPage() {
@@ -98,7 +98,7 @@ export default function AssistantPage() {
                 <p>{message.content}</p>
                 {message.sourceTables && message.sourceTables.length > 0 && (
                   <footer>
-                    <small>근거 테이블</small>
+                    <small>조회한 테이블</small>
                     {message.sourceTables.map((table) => (
                       <code key={table}>{table}</code>
                     ))}
@@ -115,13 +115,13 @@ export default function AssistantPage() {
                 <i />
                 <i />
                 <i />
-                <small>관련 테이블을 확인하고 있어요</small>
+                <small>자료 조회 중…</small>
               </div>
             </article>
           )}
         </div>
         <form className="assistant-composer" onSubmit={handleSubmit}>
-          <label htmlFor="assistant-question">입학 데이터에 질문하기</label>
+          <label htmlFor="assistant-question">질문</label>
           <div>
             <textarea
               id="assistant-question"
@@ -130,7 +130,7 @@ export default function AssistantPage() {
               onKeyDown={handleKeyDown}
               maxLength={4000}
               rows={2}
-              placeholder="예: 올해 대학별 지원자 수를 알려줘"
+              placeholder="올해 대학별 지원자는 몇 명이야?"
               disabled={mutation.isPending}
             />
             <button type="submit" disabled={!question.trim() || mutation.isPending} aria-label="질문 보내기">
@@ -152,8 +152,8 @@ export default function AssistantPage() {
         <details className="query-limits">
           <summary>조회 범위와 제한</summary>
           <p>
-            Claude Haiku가 입학 데이터를 읽어 답합니다. 데이터를 변경하지 않으며 한 번에 최대 100행을 조회합니다. 오래
-            걸리는 조회는 중단되고 비밀번호, 키, 접속 정보 질문은 차단됩니다.
+            Claude Haiku는 입학 자료를 한 번에 최대 100행까지 조회하며, 원본은 수정하지 않습니다.
+            조회 시간이 길어지면 작업을 중단합니다. 비밀번호, 키, 접속 정보에 관한 질문은 차단합니다.
           </p>
         </details>
       </section>

@@ -16,7 +16,7 @@ function getErrorMessage(error: unknown) {
   if (error instanceof Error) {
     return error.message;
   }
-  return '요청 처리 중 알 수 없는 오류가 발생했습니다.';
+  return '요청을 처리하지 못했습니다. 잠시 후 다시 시도하세요.';
 }
 
 export default function UniversityPage() {
@@ -100,16 +100,16 @@ export default function UniversityPage() {
             onChange={(event) => setSearch(event.target.value)}
           />
           {universitiesQuery.isPending ? (
-            <div className="empty-state">대학교 목록을 불러오는 중입니다.</div>
+            <div className="empty-state">대학 목록을 불러오는 중…</div>
           ) : universitiesQuery.isError ? (
             <div className="empty-state">
-              <strong>대학교 목록을 불러오지 못했습니다.</strong>
-              <span>백엔드 실행 상태를 확인한 뒤 새로고침해 주세요.</span>
+              <strong>대학 목록을 불러오지 못했습니다.</strong>
+              <span>잠시 후 ‘새로고침’을 누르세요.</span>
             </div>
           ) : universities.length === 0 ? (
             <div className="empty-state">
-              <strong>아직 등록된 대학교가 없습니다.</strong>
-              <span>새 대학교 등록 양식에 코드와 이름을 입력하세요.</span>
+              <strong>등록된 대학이 없습니다.</strong>
+              <span>대학 코드와 대학명을 입력해 등록하세요.</span>
             </div>
           ) : (
             <div className="university-list">
@@ -144,7 +144,7 @@ export default function UniversityPage() {
         title="대학교를 삭제할까요?"
         description={
           universityPendingDelete
-            ? `${universityPendingDelete.name}에 연결된 학생·지원·검증·업로드·반영 기준 데이터가 모두 영구 삭제됩니다.`
+            ? `${universityPendingDelete.name}의 학생 정보, 지원 내역, 검증 결과, 업로드 자료와 반영 기준을 모두 삭제합니다. 삭제 후에는 복구할 수 없습니다.`
             : ''
         }
         confirmLabel="대학교 삭제"

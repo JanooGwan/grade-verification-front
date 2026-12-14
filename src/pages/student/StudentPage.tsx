@@ -8,10 +8,7 @@ export default function StudentPage() {
   return (
     <main className="student-page student-import-page">
       <header className="page-header student-header">
-        <div>
-          <h1>학생 성적 검증</h1>
-          <p className="page-description">대학과 기준연도를 선택하고 성적 파일을 올려 환산점수를 검증하세요.</p>
-        </div>
+        <h1>학생 성적 검증</h1>
       </header>
 
       <TranscriptImportPanel admissionYear={admissionYear} onAdmissionYearChange={setAdmissionYear} />

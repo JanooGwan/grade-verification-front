@@ -28,7 +28,7 @@ function rememberUniversityId(universityId: number) {
 
 function errorMessage(error: unknown) {
   if (error instanceof ApiError) return error.response?.message ?? error.message;
-  return error instanceof Error ? error.message : 'Excel 파일을 처리하지 못했습니다.';
+  return error instanceof Error ? error.message : '파일을 처리하지 못했습니다.';
 }
 
 function number(value: number | null) {
@@ -65,7 +65,7 @@ function ExcelFilePicker({
           onChange={(event) => onChange(event.target.files?.[0] ?? null)}
         />
         <label className="transcript-file-button" htmlFor={id}>
-          {file ? '파일 변경' : accept.includes('.csv') ? 'CSV / ZIP / Excel 선택' : accept.includes('.zip') ? 'ZIP / Excel 선택' : 'Excel 선택'}
+          {file ? '파일 변경' : accept.includes('.csv') ? 'CSV / ZIP / 엑셀 선택' : accept.includes('.zip') ? 'ZIP / 엑셀 선택' : '엑셀 선택'}
         </label>
         <span className="transcript-file-name" title={file?.name}>
           {file?.name ?? '선택된 파일 없음'}
@@ -190,7 +190,7 @@ export default function TranscriptImportPanel({
   return (
     <section className="transcript-import-panel transcript-import-panel--primary">
       <div className="import-desk">
-        <h2><Icon name="upload" size={21} />새 파일 가져오기</h2>
+        <h2><Icon name="upload" size={21} />성적 파일 등록</h2>
 
         <form className="transcript-import-form" onSubmit={submitImport}>
           <div className="transcript-import-main">
@@ -248,7 +248,7 @@ export default function TranscriptImportPanel({
               key={isMjcSource ? 'mjc' : 'excel'}
               file={file}
               accept={isMjcSource ? '.csv,.zip,.xlsx' : '.xlsx,.xls'}
-              hint={isMjcSource ? '변환 프로그램으로 만든 통합 CSV(최대 1GB), 원자료 ZIP 또는 기존 통합 Excel(각 최대 200MB)을 선택하세요.' : undefined}
+              hint={isMjcSource ? '변환한 통합 CSV는 최대 1GB, 원자료 ZIP과 통합 엑셀 파일은 각각 최대 200MB까지 올릴 수 있습니다.' : undefined}
               onChange={(selectedFile) => {
                 setFile(selectedFile);
                 verification.reset();
@@ -260,16 +260,16 @@ export default function TranscriptImportPanel({
           </div>
 
           <details className="transcript-import-options">
-            <summary><Icon name="sliders" size={18} />저장 방식과 추가 파일<Icon name="down" size={18} /></summary>
+            <summary><Icon name="sliders" size={18} />저장 옵션과 추가 파일<Icon name="down" size={18} /></summary>
             <div>
               <label htmlFor="transcript-import-mode">
-                저장 정책
+                오류가 있는 행을 발견하면
                 <select
                   id="transcript-import-mode"
                   value={mode}
                   onChange={(event) => setMode(event.target.value as TranscriptImportMode)}
                 >
-                  <option value="ALL_OR_NOTHING">오류 시 전체 취소</option>
+                  <option value="ALL_OR_NOTHING">전체 저장 취소</option>
                   <option value="VALID_ROWS_ONLY">정상 행만 저장</option>
                 </select>
               </label>
@@ -277,7 +277,7 @@ export default function TranscriptImportPanel({
                 id="transcript-school-info-file"
                 label="추가정보 파일"
                 file={schoolInfoFile}
-                hint="출신고교 유형 판정이 필요한 경우에만 추가합니다."
+                hint="출신 고교 유형을 구분할 때만 첨부하세요."
                 onChange={(selectedFile) => {
                   setSchoolInfoFile(selectedFile);
                   verification.reset();
@@ -290,7 +290,7 @@ export default function TranscriptImportPanel({
                   id="transcript-vocational-training-file"
                   label="직업과정 위탁생 파일"
                   file={vocationalTrainingFile}
-                  hint="경복대 일반계 고교 직업과정 위탁생의 학기별 이수정보가 있을 때 추가합니다."
+                  hint="경복대 일반계 고교 직업과정 위탁생의 학기별 이수 내역이 있으면 첨부하세요."
                   onChange={(selectedFile) => {
                     setVocationalTrainingFile(selectedFile);
                     verification.reset();
@@ -321,21 +321,21 @@ export default function TranscriptImportPanel({
 
         {isSyuSource && !sourceImporter.data && (
           <p className="warning">
-            삼육대 대용량 원천 파일은 미리보기 없이 백그라운드에서 처리됩니다. 파일의 입학연도와 달라도 되며,
-            선택한 검증 기준연도의 모집요강을 적용합니다. 파일 내부에 여러 입학연도가 섞여 있으면 저장되지 않습니다.
+            삼육대 대용량 파일은 미리보기 없이 백그라운드에서 처리합니다. 파일의 입학연도와 검증 기준연도가 달라도
+            선택한 기준연도의 모집요강을 적용합니다. 입학연도가 여러 개라면 연도별로 파일을 나눠 올리세요.
           </p>
         )}
 
         {isMjcSource && (
           <p className="warning">
-            통합 CSV에는 원본 학년도와 파일별 전체 건수 명세가 없으므로 선택한 학년도와 원본 전체 포함 여부를 확인해 주세요.
-            ZIP은 암호화 해제 후 일반 ZIP으로 올려주세요. 저장 완료 후 ‘다시 검증’을 누르면 됩니다.
+            통합 CSV에는 원본 학년도와 파일별 건수가 없습니다. 선택한 학년도가 맞는지, 누락된 자료는 없는지 확인하세요.
+            ZIP 파일에 암호가 있으면 해제한 뒤 올리세요. 저장이 끝나면 ‘다시 검증’을 누르세요.
           </p>
         )}
 
         {sourceImporter.data && (
           <div className="import-success">
-            <strong>가져오기 #{sourceImporter.data.importId} 작업을 시작했습니다.</strong>
+            <strong>파일 저장을 시작했습니다. (#{sourceImporter.data.importId})</strong>
             <p>{sourceImporter.data.message}</p>
           </div>
         )}
@@ -349,7 +349,7 @@ export default function TranscriptImportPanel({
           <div className="import-preview-heading">
             <div>
               <h2>성적 검증 완료</h2>
-              <small>검증 결과 화면에서 지원자별 점수와 계산 근거를 확인할 수 있습니다.</small>
+              <small>지원자별 점수와 계산 근거는 ‘검증 결과’에서 확인하세요.</small>
             </div>
             <div className="import-preview-actions">
               <button
@@ -360,14 +360,14 @@ export default function TranscriptImportPanel({
                 {exporter.isPending
                   ? '파일 생성 중…'
                   : savedExportImportId
-                    ? '결과 다운로드'
+                    ? '엑셀 내보내기'
                     : '결과 준비 중'}
               </button>
             </div>
           </div>
           {completedVerification && (
             <div className="import-success">
-              <strong>검증 결과 {completedVerification.savedResults.toLocaleString()}건을 DB에 저장했습니다.</strong>
+              <strong>검증 결과 {completedVerification.savedResults.toLocaleString()}건을 저장했습니다.</strong>
               <p>
                 업로드 #{completedVerification.sourceImportId} 기준 · 실패{' '}
                 {completedVerification.failedResults.toLocaleString()}건
@@ -428,8 +428,8 @@ export default function TranscriptImportPanel({
               </div>
             ) : (
               <div className="empty-state verification-empty-state">
-                <strong>저장된 성공 결과가 없습니다.</strong>
-                <span>실패 내역은 결과 파일에서 확인할 수 있습니다.</span>
+                <strong>저장된 검증 결과가 없습니다.</strong>
+                <span>실패 내역은 결과 파일에서 확인하세요.</span>
               </div>
             )}
           </section>
@@ -441,14 +441,14 @@ export default function TranscriptImportPanel({
           className={`import-success${importer.data.status === 'COMPLETED_WITH_ERRORS' ? ' import-success--partial' : ''}`}
         >
           <p>
-            가져오기 #{importer.data.importId}: 학생 {importer.data.createdStudents}명 생성, 지원정보{' '}
-            {importer.data.createdApplications}건 생성·{importer.data.deletedApplications}건 삭제, 과목{' '}
-            {importer.data.createdCourses}건 생성·{importer.data.updatedCourses}건 수정·
+            업로드 #{importer.data.importId} · 학생 {importer.data.createdStudents}명 등록, 지원 정보{' '}
+            {importer.data.createdApplications}건 등록·{importer.data.deletedApplications}건 삭제, 과목{' '}
+            {importer.data.createdCourses}건 등록·{importer.data.updatedCourses}건 수정·
             {importer.data.deletedCourses}건 삭제, {importer.data.skippedRows}건 제외
           </p>
           {importer.data.status === 'COMPLETED_WITH_ERRORS' && (
             <>
-              <strong>일부 행을 가져오지 못했습니다. 실패 {importer.data.failedRows}건</strong>
+              <strong>{importer.data.failedRows}개 행을 가져오지 못했습니다.</strong>
               <div className="import-errors">
                 {importer.data.errors.map((item) => (
                   <p key={`${item.rowNumber}-${item.reason}`}>
@@ -463,7 +463,7 @@ export default function TranscriptImportPanel({
 
       <div className="import-history">
         <div className="history-heading">
-          <h2><Icon name="rule-history" size={22} />최근 저장 이력
+          <h2><Icon name="rule-history" size={22} />최근 업로드
             {!!history.data?.length && <small>{history.data.length}건</small>}
           </h2>
           <a href="/verification-results">검증 결과 보기<Icon name="right" size={16} /></a>
@@ -473,12 +473,11 @@ export default function TranscriptImportPanel({
             <div className="import-history-empty" role="status">
               <img src="/records.svg" width="80" height="72" alt="" />
               <strong>
-                {!universityId ? '대학교를 선택해 주세요'
-                  : history.isLoading ? '저장 이력을 불러오는 중입니다'
-                  : history.isError ? '저장 이력을 불러오지 못했습니다'
-                  : '아직 저장한 파일이 없습니다'}
+                {!universityId ? '업로드 내역을 보려면 대학을 선택하세요.'
+                  : history.isLoading ? '업로드 내역을 불러오는 중…'
+                  : history.isError ? '업로드 내역을 불러오지 못했습니다.'
+                  : '아직 업로드한 파일이 없습니다.'}
               </strong>
-              {!universityId && <p>선택한 대학의 최근 파일과 처리 상태를 확인할 수 있습니다.</p>}
               {universityId > 0 && history.isError && <button type="button" className="outline-button" onClick={() => history.refetch()}>다시 시도</button>}
             </div>
           )}
@@ -521,18 +520,18 @@ export default function TranscriptImportPanel({
                 && item.sourceFormat !== 'SYU_SOURCE_WORKBOOK_V1'
                 && !item.hasSavedVerificationResults && (
                 <small className="import-history-verification-pending">
-                  검증 결과를 DB에 저장하면 내보낼 수 있습니다.
+                  검증 결과를 저장한 뒤 엑셀로 내보낼 수 있습니다.
                 </small>
               )}
             </article>
           ))}
         </div>
         <div className="stored-verification-control">
-          <h2>저장본 다시 검증</h2>
+          <h2>재검증 대상</h2>
           <p>
             {latestCompletedImport
               ? <><b>{latestCompletedImport.originalFileName}</b></>
-              : '선택한 대학과 기준연도의 최근 저장본을 검증합니다.'}
+              : '해당 대학과 기준연도에 마지막으로 저장한 파일을 검증합니다.'}
           </p>
           <button
             className="primary-action"
@@ -541,7 +540,7 @@ export default function TranscriptImportPanel({
             onClick={() => verification.mutate()}
           >
             <Icon name="refresh" size={16} />
-            {hasActiveImport ? '저장 처리 중…' : verificationRunning ? '검증 중…' : verificationStatusError ? '작업 상태 확인 실패' : verificationStatusUnavailable ? '작업 상태 확인 중…' : '다시 검증'}
+            {hasActiveImport ? '저장 중…' : verificationRunning ? '검증 중…' : verificationStatusError ? '작업 상태 확인 실패' : verificationStatusUnavailable ? '작업 상태 확인 중…' : '다시 검증'}
           </button>
         </div>
       </div>

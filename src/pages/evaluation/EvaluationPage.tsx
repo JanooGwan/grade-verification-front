@@ -347,7 +347,7 @@ export default function EvaluationPage({ initialTranscript }: { initialTranscrip
     setError('');
     setResult(null);
     if (!ruleId) {
-      setError('먼저 성적 반영 기준을 선택해 주세요.');
+      setError('반영 기준을 선택하세요.');
       return;
     }
     try {
@@ -362,7 +362,7 @@ export default function EvaluationPage({ initialTranscript }: { initialTranscrip
       <header className="evaluation-header">
         <div>
           <h1>성적 검증</h1>
-          <p className="page-description">대학별 모집요강의 과목 선택, 환산표, 반올림 기준까지 적용해 계산 근거를 검증합니다.</p>
+          <p className="page-description">모집요강에 따라 반영 과목과 환산점수를 계산합니다.</p>
         </div>
       </header>
 
@@ -388,7 +388,7 @@ export default function EvaluationPage({ initialTranscript }: { initialTranscrip
           </select>
           {selectedRule && <RuleSummary rule={selectedRule} />}
           {!rulesQuery.isLoading && rulesQuery.data?.length === 0 && (
-            <div className="rule-summary"><small>게시된 반영 기준이 없습니다. 대학별 반영 기준에서 검수와 게시를 먼저 완료해 주세요.</small></div>
+            <div className="rule-summary"><small>게시된 반영 기준이 없습니다. ‘반영 기준’에서 검수를 마친 뒤 게시하세요.</small></div>
           )}
         </section>
 
@@ -559,7 +559,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
     setPanelError('');
     setActionValidation(null);
     if (!actor.trim()) {
-      setActionValidation({ ruleId: rule.id, message: '작업자 이름을 입력한 뒤 다시 실행해 주세요.' });
+      setActionValidation({ ruleId: rule.id, message: '작업자 이름을 입력하세요.' });
       actorInputRef.current?.focus();
       return;
     }
@@ -605,7 +605,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
         <form className="pdf-extraction" onSubmit={extractPdf}>
           <div className="pdf-extraction-copy">
             <strong>모집요강에서 초안 만들기</strong>
-            <p>원문에서 근거를 찾은 값만 가져옵니다. 확인한 뒤 등록할 수 있습니다.</p>
+            <p>모집요강에 명시된 값만 가져옵니다. 등록 전에 원문과 대조하세요.</p>
           </div>
           <label>대학교
             <select required value={pdfUniversityId} onChange={(event) => setPdfUniversityId(Number(event.target.value))}>
@@ -654,7 +654,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
                 <a href={pdfPreviewUrl} target="_blank" rel="noreferrer">PDF를 새 창에서 열기</a>
               </object>
             ) : (
-              <StatusPanel tone="empty" title="PDF를 먼저 선택해 주세요" description="선택한 모집요강이 이 영역에 표시됩니다." />
+              <StatusPanel tone="empty" title="모집요강 PDF를 선택하세요" />
             )}
           </section>
 
@@ -663,7 +663,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
               <div><h3>추출 결과</h3></div>
             </div>
             {extractionMutation.isPending ? (
-              <StatusPanel tone="loading" title="모집요강을 분석하고 있습니다" description="페이지 수에 따라 잠시 시간이 걸릴 수 있습니다." />
+              <StatusPanel tone="loading" title="모집요강 분석 중…" />
             ) : extraction ? (
               <div className="extraction-result">
                 <div className="extraction-result-heading">
@@ -685,7 +685,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
                 {extraction.missingFields.length > 0 && <p className="extraction-warning"><strong>직접 확인 필요:</strong> {extraction.missingFields.join(', ')}</p>}
                 {extraction.warnings.map((warning) => <p className="extraction-warning" key={warning}>⚠ {warning}</p>)}
                 <details className="evidence-list" open>
-                  <summary>필드별 원문 근거 {extraction.evidence.length}건</summary>
+                  <summary>항목별 원문 근거 {extraction.evidence.length}건</summary>
                   {extraction.evidence.map((item, index) => (
                     <article key={`${item.fieldKey}-${item.pageNumber}-${index}`}>
                       <strong>{item.fieldKey}</strong>
@@ -697,7 +697,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
                 </details>
               </div>
             ) : (
-              <StatusPanel tone="empty" title="아직 추출된 반영 기준이 없습니다" description="대학과 PDF를 선택한 뒤 반영 기준 추출을 실행해 주세요." />
+              <StatusPanel tone="empty" title="대학과 모집요강 PDF를 선택한 뒤 ‘반영 기준 추출’을 누르세요." />
             )}
           </section>
         </div>}
@@ -709,7 +709,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
             <button type="button" disabled={!compareIds[0] || !compareIds[1] || compareIds[0] === compareIds[1]} onClick={() => comparisonMutation.mutate()}>추출값 비교</button>
           </div>
           <div className="extraction-history-list">{extractionsQuery.data?.map((item) => <article key={item.extractionId}><span className={`confidence-chip ${item.overallConfidence < .75 ? 'is-low' : ''}`}>{Math.round(item.overallConfidence * 100)}%</span><strong>{item.originalFileName}</strong><small>{item.universityName} · {item.admissionYear} · {item.pageCount}p · 누락 {item.missingFieldCount} · 경고 {item.warningCount}</small><code>{item.fileSha256.slice(0, 12)}</code></article>)}</div>
-          {comparisonMutation.data && <div className="extraction-differences"><strong>변경 필드 {comparisonMutation.data.differences.length}개</strong>{comparisonMutation.data.differences.map((item) => <p key={item.field}><b>{item.field}</b><span>{item.leftValue}</span><i>→</i><span>{item.rightValue}</span></p>)}{comparisonMutation.data.differences.length === 0 && <p>추출된 주요 반영 기준 값이 동일합니다.</p>}</div>}
+          {comparisonMutation.data && <div className="extraction-differences"><strong>변경 항목 {comparisonMutation.data.differences.length}개</strong>{comparisonMutation.data.differences.map((item) => <p key={item.field}><b>{item.field}</b><span>{item.leftValue}</span><i>→</i><span>{item.rightValue}</span></p>)}{comparisonMutation.data.differences.length === 0 && <p>주요 반영 기준에 차이가 없습니다.</p>}</div>}
         </details>
 
       </div>
@@ -729,7 +729,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
         </div>
         <div className="rule-admin-list">
           {adminRulesQuery.isLoading && (
-            <StatusPanel compact tone="loading" title="반영 기준 목록을 불러오는 중입니다" />
+            <StatusPanel compact tone="loading" title="반영 기준을 불러오는 중…" />
           )}
           {visibleRules.map((rule) => {
             const expanded = expandedRuleId === rule.id;
@@ -781,14 +781,14 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
             );
           })}
           {!adminRulesQuery.isLoading && !adminRulesQuery.isError && visibleRules.length === 0 && (
-            <p className="list-empty">{search || status ? '조건에 맞는 반영 기준이 없습니다.' : '등록된 기준이 없습니다. 직접 등록하거나 모집요강 PDF에서 초안을 가져오세요.'}</p>
+            <p className="list-empty">{search || status ? '조건에 맞는 반영 기준이 없습니다.' : '등록된 반영 기준이 없습니다. 직접 입력하거나 모집요강 PDF를 불러오세요.'}</p>
           )}
         </div>
 
       </div>
       <section hidden={view !== 'json'} className="bulk-rule-import">
         <h2>초안 일괄 등록</h2>
-        <p>반영 기준 배열 또는 <code>{'{ "rules": [...] }'}</code> 형식을 붙여 넣으면 모두 초안으로 저장됩니다.</p>
+        <p>반영 기준 배열 또는 <code>{'{ "rules": [...] }'}</code> 형식으로 붙여 넣으세요. 등록한 기준은 모두 초안으로 저장합니다.</p>
         <textarea aria-label="반영 기준 JSON" value={bulkJson} onChange={(event) => setBulkJson(event.target.value)} placeholder='[{ "universityId": 1, "name": "2027 반영 기준", ... }]' />
         <button type="button" disabled={bulkMutation.isPending || !bulkJson.trim()} onClick={importJson}>JSON 초안 등록</button>
       </section>
@@ -796,7 +796,7 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
       <ConfirmDialog
         open={rulePendingRetirement !== null}
         title="반영 기준을 폐기할까요?"
-        description={rulePendingRetirement ? `${rulePendingRetirement.universityName} · ${rulePendingRetirement.name} v${rulePendingRetirement.version} 기준은 게시 대상으로 다시 사용할 수 없습니다.` : ''}
+        description={rulePendingRetirement ? `${rulePendingRetirement.universityName} · ${rulePendingRetirement.name} v${rulePendingRetirement.version} 기준을 폐기하면 다시 게시할 수 없습니다.` : ''}
         confirmLabel="반영 기준 폐기"
         pending={actionMutation.isPending}
         danger
@@ -810,8 +810,8 @@ function RuleLifecyclePanel({ universities, onApplyExtraction }: {
 }
 
 const aggregationLabels: Record<EvaluationRule['scoreAggregation'], string> = {
-  COURSE_SCORE_AVERAGE: '과목별 점수를 환산한 뒤 평균',
-  AVERAGE_GRADE_THEN_SCORE: '평균 석차등급을 구한 뒤 점수로 환산',
+  COURSE_SCORE_AVERAGE: '과목별 환산점수의 평균을 구합니다.',
+  AVERAGE_GRADE_THEN_SCORE: '평균 석차등급을 점수로 환산합니다.',
 };
 
 const achievementConversionLabels: Record<EvaluationRule['achievementConversion'], string> = {
@@ -829,7 +829,7 @@ function RuleDetail({ rule, id }: { rule: EvaluationRule; id: string }) {
     <div className="rule-detail" id={id}>
       <div className="rule-detail-intro">
         <div>
-          <strong>{strategyLabels[rule.selectionStrategy]}{rule.selectionCount > 0 ? ` ${rule.selectionCount}개` : ''}를 선택해 {aggregationLabels[rule.scoreAggregation]}합니다.</strong>
+          <strong>{aggregationLabels[rule.scoreAggregation]}</strong>
         </div>
         <span>최종 점수 × {rule.scoreMultiplier}</span>
       </div>
@@ -842,7 +842,7 @@ function RuleDetail({ rule, id }: { rule: EvaluationRule; id: string }) {
               {rule.gradeWeights.map((weight, index) => <span key={index}><small>{index + 1}학년</small><strong>{weight}%</strong></span>)}
             </div>
             <p>{rule.normalizeGradeWeights ? '학년별 평균을 먼저 계산한 뒤 비율을 적용합니다.' : '각 과목에 학년 비율을 직접 적용합니다.'}</p>
-          </> : <div className="rule-no-weight"><strong>학년별 가중치 없음</strong><p>반영 대상 과목을 학년 구분 없이 이수단위로 가중 평균합니다.</p></div>}
+          </> : <div className="rule-no-weight"><strong>학년별 가중치 없음</strong><p>학년 구분 없이 이수단위에 따라 가중평균을 구합니다.</p></div>}
         </section>
 
         <section>
@@ -851,15 +851,15 @@ function RuleDetail({ rule, id }: { rule: EvaluationRule; id: string }) {
             {selectedSubjects.map(({ label, weight }) => <span key={label}>{label} <b>× {weight}</b></span>)}
             {selectedSubjects.length === 0 && <span>지정 교과 없음</span>}
           </div>
-          <p>0으로 설정된 교과는 계산에서 제외됩니다.</p>
+          <p>가중치가 0인 교과는 제외합니다.</p>
         </section>
 
         <section>
           <h4>과목 선택</h4>
           <strong>{strategyLabels[rule.selectionStrategy]}</strong>
           <p>{rule.selectionCount > 0 ? `일반 과목 ${rule.selectionCount}개` : '조건에 맞는 전 과목'}{rule.achievementConversion !== 'EXCLUDE' && rule.achievementSelectionCount > 0 ? ` + 진로선택 ${rule.achievementSelectionCount}개` : ''}</p>
-          {rule.minimumCourseCount > 0 && <p>반영 가능 과목 최소 {rule.minimumCourseCount}개·미만 시 지원자격 미달</p>}
-          {rule.selectionStrategy === 'TOP_N_COURSES' && <p>동일 석차등급은 이수단위가 높은 과목 우선</p>}
+          {rule.minimumCourseCount > 0 && <p>반영할 수 있는 과목이 {rule.minimumCourseCount}개 미만이면 지원 자격을 충족하지 못합니다.</p>}
+          {rule.selectionStrategy === 'TOP_N_COURSES' && <p>석차등급이 같으면 이수단위가 큰 과목을 먼저 반영합니다.</p>}
         </section>
 
         <section>
@@ -981,7 +981,7 @@ function RuleForm({ universities, pending, initialValues, onSubmit }: {
   };
   return (
     <form className="evaluation-card rule-form" onSubmit={submit}>
-      <div className="rule-form-title"><div><h2>모집요강 반영 기준 등록</h2></div><details className="preset-picker"><summary>대학별 기본값 불러오기</summary><p>선택하면 반영 방식과 환산점수 등 입력한 설정을 덮어씁니다.</p><div className="preset-list">{presets.map((preset) => <button type="button" key={preset.label} onClick={() => setRule((current) => ({
+      <div className="rule-form-title"><div><h2>모집요강 반영 기준 등록</h2></div><details className="preset-picker"><summary>대학별 기본값 불러오기</summary><p>기본값을 불러오면 입력한 반영 방식과 환산점수 등이 바뀝니다.</p><div className="preset-list">{presets.map((preset) => <button type="button" key={preset.label} onClick={() => setRule((current) => ({
         ...baseRule,
         universityId: current.universityId,
         name: current.name,
@@ -1030,7 +1030,7 @@ function RuleForm({ universities, pending, initialValues, onSubmit }: {
         <label>최종점수 자릿수<input type="number" min="0" max="8" value={rule.finalScale} onChange={(event) => setRule({ ...rule, finalScale: Number(event.target.value) })} /></label>
         <label>최종점수 처리<select value={rule.finalRounding} onChange={(event) => setRule({ ...rule, finalRounding: event.target.value as CreateEvaluationRuleRequest['finalRounding'] })}><option value="HALF_UP">반올림</option><option value="DOWN">절사</option></select></label>
       </div>
-      <p className="form-note">교과 우선순위 기본값은 과학 → 수학 → 국어 → 영어 → 사회 → 기타이며, 우수 교과 동점 처리에 사용됩니다.</p>
+      <p className="form-note">우수 교과가 동점일 때는 기본적으로 과학, 수학, 국어, 영어, 사회, 기타 순으로 반영합니다.</p>
       <button className="verify-button" disabled={pending}>{pending ? '저장 중…' : '반영 기준 초안 저장'}</button>
     </form>
   );

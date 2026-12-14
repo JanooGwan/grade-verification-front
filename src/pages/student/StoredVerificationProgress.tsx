@@ -26,10 +26,10 @@ export default function StoredVerificationProgress({ job }: { job: StoredVerific
         value={total > 0 ? Math.min(total, saved + failed) : undefined}
       />
       {total > 0 && <span>
-        전체 {total.toLocaleString()}명 · 결과 저장 처리 {saved.toLocaleString()}건
+        전체 {total.toLocaleString()}건 · 저장 {saved.toLocaleString()}건
         {failed > 0 && ` · 미산출 ${failed.toLocaleString()}건`}
       </span>}
-      <small>저장 처리 건수 기준입니다. 미산출 건수와 최종 결과는 작업이 끝나야 확정됩니다.</small>
+      <small>검증이 끝나면 저장 건수와 미산출 건수가 확정됩니다.</small>
     </div>
   );
 }

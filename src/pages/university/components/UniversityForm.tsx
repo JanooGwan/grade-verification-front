@@ -39,7 +39,7 @@ export default function UniversityForm({
     <form className="university-form" onSubmit={handleSubmit}>
       <div className="form-heading">
         <div>
-          <h2>{editingUniversity ? '대학교 정보 수정' : '새 대학교 등록'}</h2>
+          <h2>{editingUniversity ? '대학교 정보 수정' : '대학 등록'}</h2>
         </div>
         {editingUniversity && (
           <button className="text-button" type="button" onClick={onCancel}>
@@ -48,7 +48,7 @@ export default function UniversityForm({
         )}
       </div>
 
-      <label htmlFor="university-code">대학교 코드</label>
+      <label htmlFor="university-code">대학 코드</label>
       <input
         id="university-code"
         maxLength={20}
@@ -59,7 +59,7 @@ export default function UniversityForm({
         onChange={(event) => setCode(event.target.value)}
       />
 
-      <label htmlFor="university-name">대학교명</label>
+      <label htmlFor="university-name">대학명</label>
       <input
         id="university-name"
         maxLength={100}
@@ -73,7 +73,7 @@ export default function UniversityForm({
         <label className="toggle-row" htmlFor="university-active">
           <span>
             <strong>사용 상태</strong>
-            <small>비활성화된 대학은 검증 대상에서 제외됩니다.</small>
+            <small>체크를 해제하면 이 대학은 검증 대상에서 빠집니다.</small>
           </span>
           <input
             id="university-active"
@@ -85,7 +85,7 @@ export default function UniversityForm({
       )}
 
       <button className="primary-button" type="submit" disabled={isSubmitting}>
-        {isSubmitting ? '저장 중…' : editingUniversity ? '변경사항 저장' : '대학교 등록'}
+        {isSubmitting ? '저장 중…' : editingUniversity ? '변경 사항 저장' : '대학교 등록'}
       </button>
     </form>
   );

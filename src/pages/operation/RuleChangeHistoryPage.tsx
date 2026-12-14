@@ -31,8 +31,8 @@ export default function RuleChangeHistoryPage() {
             </select>
           </label>
         </div>
-        {history.isLoading && <p>불러오는 중입니다.</p>}
-        {!history.isLoading && !history.isError && visible.length === 0 && <p>표시할 기록이 없습니다.</p>}
+        {history.isLoading && <p>불러오는 중…</p>}
+        {!history.isLoading && !history.isError && visible.length === 0 && <p>변경 이력이 없습니다.</p>}
         {visible.map((entry) => (
           <article
             className="change-entry"
@@ -42,13 +42,13 @@ export default function RuleChangeHistoryPage() {
             <div>
               <strong>{entry.university}</strong>
               <h3>{entry.summary}</h3>
-              <p>{entry.reason || '변경 사유가 기록되지 않았습니다.'}</p>
+              <p>{entry.reason || '변경 사유 미기재'}</p>
             </div>
             {entry.commit && <code title="코드 커밋">{entry.commit}</code>}
           </article>
         ))}
         <p className="ops-data-note">
-          코드와 대화에서 확인한 주요 변경만 표시합니다. 날짜는 코드 커밋 기준이며 실제 배포 시각과 다를 수 있습니다.
+          코드와 논의 기록에서 확인한 주요 변경 사항입니다. 변경 일시는 커밋 기준으로, 실제 배포 시각과 다를 수 있습니다.
         </p>
       </section>
     </main>

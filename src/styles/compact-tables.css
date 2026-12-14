@@ -101,10 +101,10 @@
     content: '학생 데이터';
   }
   .ops-data-table td:nth-child(4)::before {
-    content: '최근 저장 처리';
+    content: '최근 저장 상태';
   }
   .ops-data-table td:nth-child(5)::before {
-    content: '저장된 일괄 점수';
+    content: '일괄 검증 결과';
   }
   main .ops-data-table td > small {
     white-space: normal;

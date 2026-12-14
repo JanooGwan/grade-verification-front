@@ -46,7 +46,7 @@ export default function GradeFileInput({ file, accept, hint, onChange }: GradeFi
             if (event.currentTarget.matches(':disabled')) return;
             const files = event.dataTransfer.files;
             if (files.length !== 1) {
-              setError('성적 파일은 한 번에 하나만 올릴 수 있습니다.');
+              setError('성적 파일을 하나만 선택하세요.');
               onChange(null);
               return;
             }
@@ -60,13 +60,13 @@ export default function GradeFileInput({ file, accept, hint, onChange }: GradeFi
         />
         <img src="/grade-file.svg" width="84" height="63" alt="" />
         <div id="file-instructions" aria-live="polite">
-          <strong>{file ? file.name : '여기에 성적 파일을 끌어다 놓으세요'}</strong>
+          <strong>{file ? file.name : '파일을 여기로 끌어 놓으세요'}</strong>
           <small>
             {file
               ? file.size >= 1048576
                 ? (file.size / 1048576).toFixed(1) + ' MB'
                 : Math.ceil(file.size / 1024) + ' KB'
-              : `지원 형식  ${formats}`}
+              : formats}
           </small>
         </div>
         <span>{file ? '파일 변경' : '파일 선택'}</span>

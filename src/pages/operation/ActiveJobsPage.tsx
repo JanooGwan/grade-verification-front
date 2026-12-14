@@ -39,8 +39,8 @@ export default function ActiveJobsPage() {
           <strong>{data ? count + '건 처리 중' : '작업 상태'}</strong>
           <span>3초마다 갱신</span>
         </div>
-        {jobs.isLoading && <p>작업 상태 확인 중입니다.</p>}
-        {!jobs.isLoading && !jobs.isError && count === 0 && <p>현재 서버에서 처리 중인 작업이 없습니다.</p>}
+        {jobs.isLoading && <p>작업 상태 확인 중…</p>}
+        {!jobs.isLoading && !jobs.isError && count === 0 && <p>진행 중인 작업이 없습니다.</p>}
         {data?.verifications.map((job) => (
           <article className="active-job" key={job.jobId}>
             <h3>
@@ -61,7 +61,6 @@ export default function ActiveJobsPage() {
               {job.status === 'QUEUED' ? '대기 중' : '처리 중'} · 경과 {elapsed(job.startedAt, now)}
             </p>
             <progress aria-label="파일 저장 진행 상황 확인 중" />
-            <small>단계별 진행률은 제공되지 않습니다.</small>
           </article>
         ))}
         {data?.exports.map((job) => (
@@ -73,12 +72,10 @@ export default function ActiveJobsPage() {
             </h3>
             <p>처리 중 · 경과 {elapsed(job.startedAt, now)}</p>
             <progress aria-label="파일 생성 진행 상황 확인 중" />
-            <small>단계별 진행률은 제공되지 않습니다.</small>
           </article>
         ))}
         <p className="ops-data-note">
-          원자료 저장, 일괄 검증, 파일 생성 작업이 표시됩니다. 전송 중인 파일은 서버가 접수한 뒤에 나타납니다. 서버를
-          재시작하면 목록이 초기화됩니다.
+          파일 업로드는 서버가 접수한 뒤 목록에 나타납니다. 파일 저장과 엑셀 생성은 진행률을 알 수 없습니다. 서버를 재시작하면 목록이 초기화됩니다.
         </p>
       </section>
     </main>

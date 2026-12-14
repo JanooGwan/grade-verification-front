@@ -7,7 +7,7 @@ const statusLabels: Record<TranscriptImportStatus, string> = {
   QUEUED: '대기 중',
   PROCESSING: '처리 중',
   COMPLETED: '완료',
-  COMPLETED_WITH_ERRORS: '일부 오류 완료',
+  COMPLETED_WITH_ERRORS: '일부 오류',
   FAILED: '실패',
 };
 
@@ -34,7 +34,7 @@ export default function OperationsPage() {
       </header>
       {query.isError && (
         <div className="error-banner" role="alert">
-          데이터 현황을 불러오지 못했습니다.
+          데이터 현황을 불러오지 못했습니다. 잠시 후 ‘새로고침’을 누르세요.
         </div>
       )}
       <section className="ops-panel ops-data-status">
@@ -62,8 +62,8 @@ export default function OperationsPage() {
                 <th>대학교</th>
                 <th>모집연도</th>
                 <th>학생 데이터</th>
-                <th>최근 저장 처리</th>
-                <th>저장된 일괄 점수</th>
+                <th>최근 저장 상태</th>
+                <th>일괄 검증 결과</th>
               </tr>
             </thead>
             <tbody>
@@ -96,12 +96,12 @@ export default function OperationsPage() {
               ))}
             </tbody>
           </table>
-          {query.isLoading && <div className="ops-data-empty">확인 중입니다.</div>}
+          {query.isLoading && <div className="ops-data-empty">불러오는 중…</div>}
           {!query.isLoading && !query.isError && shown.length === 0 && (
-            <div className="ops-data-empty">해당 데이터가 없습니다.</div>
+            <div className="ops-data-empty">조회할 자료가 없습니다.</div>
           )}
         </div>
-        <p className="ops-data-note">1분마다 갱신합니다. 일괄 점수에는 파일과 연결된 검증 결과만 포함됩니다.</p>
+        <p className="ops-data-note">1분마다 갱신합니다. 일괄 검증 결과는 업로드한 파일과 연결된 건만 표시합니다.</p>
       </section>
     </main>
   );
