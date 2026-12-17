@@ -6,6 +6,7 @@ import { downloadPreparedSavedVerificationExport, downloadTranscriptImportResult
 import type { TranscriptImportHistory, TranscriptImportMode } from '@/apis/transcript/entity';
 import { transcriptQueries, transcriptQueryKeys } from '@/apis/transcript/queries';
 import { universityQueries } from '@/apis/university/queries';
+import { importHistoryInterval, isActiveImport } from './hooks/importHistoryPolling';
 import { useStoredVerification } from './hooks/useStoredVerification';
 import Icon from '@/components/Icon';
 import GradeFileInput from './GradeFileInput';
@@ -95,10 +96,8 @@ export default function TranscriptImportPanel({
     (item) => item.id === rememberedUniversityId && item.active,
   );
   const universityId = selectedUniversity?.id ?? 0;
-  const history = useQuery({ ...transcriptQueries.imports(universityId), refetchInterval: 3000 });
-  const hasActiveImport = history.data?.some(
-    (item) => item.status === 'QUEUED' || item.status === 'PROCESSING',
-  ) ?? false;
+  const history = useQuery({ ...transcriptQueries.imports(universityId), refetchInterval: (query) => importHistoryInterval(query.state.data) });
+  const hasActiveImport = history.data?.some(isActiveImport) ?? false;
 
   useEffect(() => {
     if (!universities.data || rememberedUniversityId === 0 || selectedUniversity) return;
