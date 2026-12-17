@@ -10,14 +10,13 @@ interface UniversityCardProps {
 export default function UniversityCard({ university, isDeleting, onDelete, onEdit }: UniversityCardProps) {
   return (
     <article className="university-card">
-      <div className="university-card__top">
+      <div>
+        <h3>
+          {university.name}
+          {!university.active && <small> (비활성)</small>}
+        </h3>
         <span className="university-code">{university.code}</span>
-        <span className={`status-chip ${university.active ? 'is-active' : 'is-inactive'}`}>
-          {university.active ? '사용 중' : '비활성'}
-        </span>
       </div>
-      <h3>{university.name}</h3>
-      <p>성적 검증 규칙과 모집 전형을 이 대학 단위로 관리합니다.</p>
       <div className="card-actions">
         <button className="secondary-button" type="button" onClick={() => onEdit(university)}>
           수정
